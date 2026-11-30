@@ -95,7 +95,7 @@ export default function TrustedPersonScreen() {
   }
 
   return (
-    <Screen>
+    <Screen keyboardAware>
       <AppHeader eyebrow={copy.eyebrow} icon="account-heart-outline" onBack={() => router.back()} title={copy.title} subtitle={copy.subtitle} />
 
       <InfoCard tone="light" style={styles.card}>
