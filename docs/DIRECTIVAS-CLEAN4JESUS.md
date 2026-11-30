@@ -648,3 +648,6 @@ Para pruebas en celular, seguir `docs/TESTING-CELULAR.md`.
 - La build 38 debe compilarse y cargarse en TestFlight antes de anunciar disponibilidad. No se declara QA física completada por el build exitoso.
 - El workflow de entrega TestFlight debe subir el IPA App Store mediante `eas submit --platform ios --profile production --path ... --non-interactive` con `EXPO_TOKEN`, después de compilarlo; conservar el artefacto para rastreo. La ejecución de EAS Submit debe confirmarse en App Store Connect antes de decir que está en TestFlight.
 
+## Módulo nativo de límites en iOS
+
+- En Expo Modules, cada parámetro JavaScript de una `AsyncFunction` debe corresponder a un argumento explícito del closure Swift; `Promise` es el argumento de resolución. Mantener alineados los contratos JS/TypeScript/Swift y validar que el editor de límites conserve la restricción de aumentos protegidos por PIN.
