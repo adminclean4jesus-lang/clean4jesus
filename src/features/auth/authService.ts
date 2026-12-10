@@ -96,6 +96,13 @@ export async function signUpWithEmail(
     throw toAuthServiceError(error.message);
   }
 
+  // Supabase deliberately returns a successful-looking response for an email
+  // that already belongs to a user. In that case `identities` is empty and no
+  // confirmation email is sent. Do not show the pending-confirmation screen.
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    throw new AuthServiceError("already_registered", "Ese correo ya tiene una cuenta.");
+  }
+
   return { requiresEmailConfirmation: !data.session };
 }
 

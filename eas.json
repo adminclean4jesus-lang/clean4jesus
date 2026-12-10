@@ -16,6 +16,9 @@
     },
     "preview": {
       "distribution": "internal",
+      "env": {
+        "NPM_CONFIG_LEGACY_PEER_DEPS": "true"
+      },
       "android": {
         "buildType": "apk"
       },
@@ -27,6 +30,7 @@
       }
     },
     "production": {
+      "channel": "closed-beta",
       "environment": "production",
       "env": {
         "NPM_CONFIG_LEGACY_PEER_DEPS": "true"

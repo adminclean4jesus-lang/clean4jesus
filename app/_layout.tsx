@@ -3,7 +3,7 @@ import { Stack, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import { PaperProvider } from "react-native-paper";
 import { useFonts } from "expo-font";
 import { Inter_400Regular, Inter_500Medium } from "@expo-google-fonts/inter";
@@ -17,6 +17,7 @@ import { configureFalsePositiveReporting } from "@/features/falsePositive/falseP
 import { I18nProvider, useI18n } from "@/features/i18n/I18nProvider";
 import { coreFlowText } from "@/features/i18n/coreFlowText";
 import { getIosProtectionText } from "@/features/i18n/iosProtectionText";
+import { syncGeneralPushSubscription } from "@/features/notifications/generalPushSubscriptionService";
 import { VersionGateProvider } from "@/features/runtime/VersionGateProvider";
 import { createPaperTheme, fonts } from "@/theme";
 import { useSegments } from "expo-router";
@@ -37,7 +38,7 @@ export default function RootLayout() {
   const segments = useSegments();
 
   useEffect(() => {
-    if (Platform.OS !== "android") {
+    if (Platform.OS === "web") {
       return;
     }
 
@@ -126,6 +127,15 @@ function NavigatorContent({ colors, isDark, showPersistentTabBar }: { colors: Re
   useEffect(() => {
     void configureFalsePositiveReporting();
   }, []);
+
+  useEffect(() => {
+    if (Platform.OS === "web") return undefined;
+    void syncGeneralPushSubscription(language);
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void syncGeneralPushSubscription(language);
+    });
+    return () => subscription.remove();
+  }, [language]);
 
   return (
     <VersionGateProvider>

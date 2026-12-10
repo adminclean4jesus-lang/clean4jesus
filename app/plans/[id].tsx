@@ -12,6 +12,7 @@ import { Screen } from "@/components/Screen";
 import { WordArtwork } from "@/components/WordArtwork";
 import { useAppAppearance } from "@/features/appearance/AppearanceProvider";
 import { useDevotionalCatalog } from "@/features/devotionalPlans/DevotionalCatalogProvider";
+import { DevotionalShareAction } from "@/features/devotionalPlans/DevotionalShareAction";
 import { useDevotionalPlanDetail } from "@/features/devotionalPlans/useDevotionalPlanDetail";
 import {
   enrollDevotionalPlan,
@@ -193,6 +194,12 @@ export default function DevotionalPlanDetailScreen() {
           )}
         </LinearGradient>
       </View>
+
+      <DevotionalShareAction
+        dayLabel={flowText(language, "plan.preview")}
+        planTitle={resolvedPlan.title}
+        quote={visual.promise}
+      />
 
       {enrollment && todayPlanDay ? (
         <View>

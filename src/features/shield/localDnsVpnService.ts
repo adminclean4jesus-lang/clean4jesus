@@ -90,6 +90,16 @@ export async function markAccessibilityOnboardingCompleted(): Promise<void> {
   await setJson(storageKeys.accessibilityOnboardingCompleted, true);
 }
 
+const ACCESSIBILITY_DISCLOSURE_VERSION = "2026-11-28-v2";
+
+export async function hasAccessibilityDisclosureConsent(): Promise<boolean> {
+  return (await getJson<string | null>(storageKeys.accessibilityDisclosureConsent, null)) === ACCESSIBILITY_DISCLOSURE_VERSION;
+}
+
+export async function recordAccessibilityDisclosureConsent(): Promise<void> {
+  await setJson(storageKeys.accessibilityDisclosureConsent, ACCESSIBILITY_DISCLOSURE_VERSION);
+}
+
 export async function syncNativeLanguage(language: string): Promise<boolean> {
   if (Platform.OS !== "android" || !nativeVpn?.syncLanguage) return Platform.OS !== "android";
   try {

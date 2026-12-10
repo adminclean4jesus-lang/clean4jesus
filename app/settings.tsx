@@ -8,7 +8,9 @@ import { AppLoadingExperience } from "@/components/AppLoadingExperience";
 import { Screen } from "@/components/Screen";
 import { useAppAppearance } from "@/features/appearance/AppearanceProvider";
 import { useI18n } from "@/features/i18n/I18nProvider";
+import { flowText } from "@/features/i18n/flowText";
 import { supportedLanguages } from "@/features/i18n/i18n";
+import { getGeneralPushEnabled, setGeneralPushEnabled } from "@/features/notifications/generalPushSubscriptionService";
 import { hasPin } from "@/features/pin/pinService";
 import {
   copyPrivateDnsHost,
@@ -52,6 +54,8 @@ export default function SettingsScreen() {
   const [languageOpen, setLanguageOpen] = useState(false);
   const [whatsAppProtection, setWhatsAppProtection] = useState(false);
   const [whatsAppProtectionBusy, setWhatsAppProtectionBusy] = useState(false);
+  const [generalPushEnabled, setGeneralPushEnabledState] = useState(false);
+  const [generalPushBusy, setGeneralPushBusy] = useState(false);
   const [summary, setSummary] = useState({
     accessibility: false,
     pin: false,
@@ -60,6 +64,7 @@ export default function SettingsScreen() {
   });
 
   const refresh = useCallback(async () => {
+    setGeneralPushEnabledState(await getGeneralPushEnabled());
     if (isIos) {
       setSummary({ accessibility: false, pin: await hasPin(), shield: false, vpn: false });
       setWhatsAppProtection(false);
@@ -80,6 +85,23 @@ export default function SettingsScreen() {
     });
     setWhatsAppProtection(whatsAppEnabled);
   }, [isIos]);
+
+  const requestGeneralPushChange = useCallback(async (enabled: boolean) => {
+    if (generalPushBusy || enabled === generalPushEnabled) return;
+    setGeneralPushBusy(true);
+    try {
+      await setGeneralPushEnabled(enabled, language);
+      setGeneralPushEnabledState(enabled);
+    } catch {
+      setGeneralPushEnabledState(await getGeneralPushEnabled());
+      Alert.alert(
+        flowText(language, "notifications.general.errorTitle"),
+        flowText(language, "notifications.general.errorBody"),
+      );
+    } finally {
+      setGeneralPushBusy(false);
+    }
+  }, [generalPushBusy, generalPushEnabled, language]);
 
   const activateWhatsAppProtection = useCallback(() => {
     Alert.alert(
@@ -220,6 +242,32 @@ export default function SettingsScreen() {
           />
         ) : null}
       </SettingsSection>
+
+      {Platform.OS !== "web" ? (
+        <SettingsSection
+          hint={flowText(language, "notifications.general.hint")}
+          title={flowText(language, "notifications.general.title")}
+        >
+          <SettingsRow
+            accessory={
+              <Switch
+                accessibilityLabel={flowText(language, "notifications.general.title")}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: generalPushEnabled, disabled: generalPushBusy }}
+                disabled={generalPushBusy}
+                onValueChange={requestGeneralPushChange}
+                testID="settings-general-push-switch"
+                thumbColor="#FFFFFF"
+                trackColor={{ false: colors.border, true: colors.primary }}
+                value={generalPushEnabled}
+              />
+            }
+            testID="settings-general-push"
+            subtitle={flowText(language, generalPushEnabled ? "notifications.general.enabled" : "notifications.general.disabled")}
+            title={flowText(language, "notifications.general.title")}
+          />
+        </SettingsSection>
+      ) : null}
 
       <SettingsSection
         hint={t(language, "settings.section.preferencesHint")}

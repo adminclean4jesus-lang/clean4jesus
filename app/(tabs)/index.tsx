@@ -12,7 +12,6 @@ import { Screen } from "@/components/Screen";
 import { useAppAppearance } from "@/features/appearance/AppearanceProvider";
 import { recordFall } from "@/features/habits/habitService";
 import { hasPin } from "@/features/pin/pinService";
-import { openAndroidAccessibilitySettings } from "@/features/shield/androidProtectionService";
 import { hasCompletedAccessibilityOnboarding, isAccessibilityInterventionActive, isLocalDnsVpnActive, startLocalDnsVpn } from "@/features/shield/localDnsVpnService";
 import { useFocusEffect } from "expo-router";
 import { iosProtectionService } from "@/features/iosProtection/iosProtectionService.ios";
@@ -134,7 +133,7 @@ export default function HomeScreen() {
       return;
     }
 
-    await openAndroidAccessibilitySettings();
+    router.push("/android-protection?step=accessibility");
   }
 
   if (!checked) {

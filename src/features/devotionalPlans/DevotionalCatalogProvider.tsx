@@ -9,6 +9,7 @@ import {
 } from "./devotionalCatalogService";
 import { getDevotionalCatalogSnapshot } from "./devotionalCatalogStore";
 import { getDailyDevotionalFallback } from "./dailyDevotionalFallback";
+import { syncDevotionalHomeWidget } from "./devotionalWidgetService";
 import {
   getLocalDateKey,
   readCachedDailyDevotional,
@@ -85,6 +86,10 @@ export function DevotionalCatalogProvider({ children }: PropsWithChildren) {
       active = false;
     };
   }, [dateKey, language]);
+
+  useEffect(() => {
+    void syncDevotionalHomeWidget(dailyDevotional, undefined, language).catch(() => undefined);
+  }, [dailyDevotional, dateKey, language]);
 
   const value = useMemo(() => ({
     dailyDevotional,

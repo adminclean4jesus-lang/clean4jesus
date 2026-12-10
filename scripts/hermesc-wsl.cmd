@@ -1,4 +1,5 @@
 @echo off
 setlocal
-C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File C:\Users\millo\Desktop\Clean4Jesus\scripts\hermesc-wsl.ps1 %*
+set "SCRIPT_DIR=%~dp0"
+C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT_DIR%hermesc-wsl.ps1" %*
 exit /b %ERRORLEVEL%

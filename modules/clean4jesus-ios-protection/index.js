@@ -1,4 +1,5 @@
 import { requireNativeModule } from 'expo-modules-core';
+import { Platform } from 'react-native';
 
 // The implementation lives in Swift and is exposed by Expo Modules.
 // Do not import a generated JS source file: this package intentionally has no
@@ -55,6 +56,11 @@ export function clearProtection(pinHash) {
 
 export function setShieldCopy(title, message, primaryLabel, secondaryLabel) {
   return Clean4JesusIosProtectionModule.setShieldCopy(title, message, primaryLabel, secondaryLabel);
+}
+
+export function updateDevotionalWidget({ appLabel, reference, streak, streakLabel, verse }) {
+  if (Platform.OS !== 'android') return Promise.resolve(false);
+  return Clean4JesusIosProtectionModule.updateDevotionalWidget(streak, verse, reference, streakLabel, appLabel);
 }
 
 export default Clean4JesusIosProtectionModule;

@@ -6,6 +6,72 @@
 - Un `signUp` exitoso solo confirma que Supabase aceptó la solicitud; no demuestra que el mensaje llegó a la bandeja. El proveedor de correo predeterminado de Supabase tiene límites bajos y entrega de mejor esfuerzo; beta externa requiere validar SMTP de producción, registros Auth y entregabilidad antes de atribuirlo al cliente iOS.
 - Si Supabase Auth tiene CAPTCHA habilitado, cada operación protegida necesita su propio token vigente. El reenvío de confirmación usa `/auth/v1/resend` y debe abrir Turnstile y enviar `options.captchaToken`; un `signUp` exitoso no garantiza que un reenvío posterior funcione. Confirmado en producción: los POST de reenvío respondían 400 `captcha protection: request disallowed (no captcha_token found)` mientras el registro daba 200.
 
+## Compatibilidad bancaria en Android
+
+- NU (`com.nu.production`) y Nequi (`com.nequi.MobileApp`) deben evitar el puente que desactiva Accesibilidad. Mantener ambas apps excluidas del análisis de contenido; la excepción afecta solo el handoff bancario, no debe activar escaneo ni bloquear su uso.
+- Si se agrega otra app financiera a esta excepción, identificar su package ID oficial y usar una exclusión exacta antes de la clasificación financiera general. No depender solo de coincidencias de nombre ni modificar iOS.
+
+## Consentimiento de Accesibilidad Android y datos de la app — 28 de noviembre de 2026
+
+- Android puede conservar el permiso de Accesibilidad del sistema aunque la persona borre los datos de Clean4Jesus. Ese permiso no demuestra que la divulgación vigente haya sido leída y aceptada.
+- Android Auto Backup puede restaurar datos de la app después de borrar/reinstalar; para volver a pedir aceptación tras cambiar la divulgación, incrementar su versión explícita. No depender de borrar datos como método de prueba.
+- Antes de marcar la configuración de Accesibilidad como completa o entrar al Refugio, comprobar el consentimiento local para la versión actual de la divulgación. Si falta, volver a mostrarla y solicitar aceptación explícita; no inferir aceptación del permiso nativo activo.
+- Si el permiso del sistema sigue activo tras borrar los datos, permitir que la persona vuelva a revisar y aceptar la divulgación sin forzar a desactivar y reactivar el permiso.
+- Borrar los datos de Android también borra la OTA descargada. Si `expo.modules.updates.EXPO_UPDATES_LAUNCH_WAIT_MS` es `0`, el arranque usa el bundle integrado antiguo mientras busca una OTA; la OTA puede aplicarse solo al siguiente arranque. Mantener la divulgación de Accesibilidad en el bundle integrado del binario y alinear el tiempo de espera de Updates entre `app.json` y `AndroidManifest.xml`.
+- El binario Android 77 usa `android:allowBackup="false"`; no atribuir el consentimiento restaurado a Android Auto Backup sin evidencia. Para que la divulgación aparezca tras borrar datos en una instalación limpia, distribuir un binario cuyo bundle integrado ya la incluya.
+- Android 1.4.0 (28 de noviembre de 2026): Google Play indicó que el código 78 ya estaba usado; no volver a distribuirlo. Se incrementó solo `versionCode` a 79 y se regeneró localmente `C:\Users\millo\Desktop\Clean4Jesus\artifacts\play\Clean4Jesus-1.4.0-79-release.aab`; `versionName 1.4.0`, runtime compatible `1.3.64`, divulgación de Accesibilidad y espera inicial de 15 s. SHA-1 de firma verificado contra Play `61:CC:BC:5F:AB:79:15:8F:B2:78:EF:95:C7:18:D8:D7:A8:BA:A0:1A`; SHA-256 `423E4F84ABC2B46EEFC879C5F3F7A536EB50C43A0C5DFDAF0E9C81FCBB0C8C5D`. Build local completado; no implica que se haya subido a Play Console.
+
+## Ficha de Google Play Android — 28 de noviembre de 2026
+
+- La ficha debe describir explícitamente que Clean4Jesus ayuda a bloquear pornografía y contenido para adultos; evitar prometer cobertura total o un bloqueo perfecto y explicar que la detección varía según app, permisos, dispositivo y configuración.
+- No usar para Play Store capturas de la landing que representen versiones antiguas de la interfaz. Las capturas de tienda deben ser actuales, reales y de Android; no sustituirlas con mockups o imágenes generadas.
+- Guardar la ficha como borrador hasta revisar textos y recursos. Para completar la ficha predeterminada hacen falta el icono oficial de 512 × 512, el gráfico de funciones de 1024 × 500 y al menos dos capturas de teléfono actuales.
+
+## Expo Updates y compilación local Android — 28 de noviembre de 2026
+
+- El canal OTA Android de beta es `closed-beta`, el proyecto Expo es `11080973-79ad-4aa0-8a81-2a8148d732c4` y la URL es `https://u.expo.dev/11080973-79ad-4aa0-8a81-2a8148d732c4`.
+- Los AAB locales con carpetas nativas deben llevar `expo.modules.updates.ENABLED=true`, URL, runtime version y `UPDATES_CONFIGURATION_REQUEST_HEADERS_KEY` en `AndroidManifest.xml`; también `expo_runtime_version` en `strings.xml`. `updates.requestHeaders` en `app.json` no modifica el manifiesto bare por sí solo.
+- Android usa runtime version explícito `1.3.64` para el AAB 1.3.64 (77): este checkout mantiene código nativo/bare y EAS Update no admite aquí el objeto de política `appVersion`. Al preparar OTA, conservar el runtime que ya está dentro del binario instalado; cambios nativos requieren nuevo binario/runtime. La primera instalación de `expo-updates` requiere un binario nuevo; los APK/AAB previos no reciben OTA.
+- El AAB Android de beta generado en esta fecha usa versión `1.3.64` / `versionCode 77`. Compilar localmente con la clave Play Upload existente; conservar la huella SHA-1 esperada `61:CC:BC:5F:AB:79:15:8F:B2:78:EF:95:C7:18:D8:D7:A8:BA:A0:1A`.
+
+## Compartir devocionales y widget de inicio — 25 de noviembre de 2026
+
+- Compartir un plan debe enviar la tarjeta PNG y un texto predeterminado con el enlace `https://clean4jesus.com` en la misma hoja nativa. El destino decide si conserva el texto al publicar en Estado; no prometer que WhatsApp publica automáticamente.
+- El widget «Palabra de hoy» se alimenta de la fecha y el contenido devocional que ya usa la app y de `HabitState` local; no duplicar ni inventar una segunda fuente de racha. Mostrar cero si la última lectura fue hace más de un día.
+- El widget solo se ofrece en tamaños de pantalla de inicio; no agregar familias de pantalla bloqueada ni mostrar notas privadas, preguntas o planes activos. En iOS WidgetKit decide la frecuencia de actualización; al abrir la app y al completar una lectura, publicar una instantánea nueva.
+- Expo SDK 57 `expo-widgets` genera Android AppWidget con Glance cuyo proveedor base solo muestra el identificador del widget; para Android, reemplazar ese proveedor con el `RemoteViews` propio y conservar el nombre/metadata generado por el plugin. Mantener ese reemplazo en `plugins/withDevotionalAndroidWidget.js` porque prebuild regenera los archivos nativos.
+- Cambios de `expo-widgets`, `react-native-share` o el puente de widget requieren nuevos binarios Android/iOS y dispositivo real. El contenido del widget puede tardar en renovarse en iOS aunque el snapshot ya se haya enviado.
+
+## Compartir devocionales y animación de cierre — 25 de noviembre de 2026
+
+- Al completar por primera vez un día, guardar el progreso antes de mostrar una celebración breve; no volver a celebrarlo al reabrir un día ya completado. Respetar «Reducir movimiento» y permitir continuar, volver al plan o compartir sin perder el progreso.
+- La tarjeta compartible debe tener vista previa, usar el logo oficial y mostrar solo el plan, día, frase editorial propia y referencia bíblica. No incluir notas, preguntas privadas ni progreso personal; no reproducir texto bíblico con licencia sin verificar derechos.
+- Compartir la imagen mediante el menú nativo. WhatsApp Estado depende de que WhatsApp esté instalado y ofrezca ese destino; no afirmar publicación directa ni forzar una aplicación externa.
+- Las nuevas dependencias `expo-sharing` y `react-native-view-shot` requieren builds nativas nuevas; Expo Go no basta para validar la captura de imagen en todos los dispositivos.
+
+## Preferencia general de notificaciones — 25 de noviembre de 2026
+
+- El interruptor general es una acción explícita e informada de la persona; el permiso concedido en iOS/Android por sí solo no crea una suscripción remota ni permite inferir consentimiento de instalaciones antiguas.
+- Mantener la tabla y el endpoint de difusión general separados de los tokens de acompañamiento. Revocar en el servidor al desactivar; si no hay conexión, conservar una baja pendiente para el siguiente primer plano.
+- El endpoint y la migración de suscripciones son código preparado; no hay campaña habilitada hasta aplicar la migración y desplegar la Edge Function. No anunciar ni enviar una difusión hasta revisión legal de la política y del tratamiento de tokens por Expo.
+- La compilación requiere actualización de binarios Android/iOS por los módulos de compartir. El destino Estado de WhatsApp siempre lo elige la persona desde el menú nativo.
+- El wrapper `scripts/hermesc-wsl.cmd` es exclusivo de compilaciones locales de Windows. Condicionar `hermesCommand` por sistema operativo; en EAS/Linux, dejar que React Native 0.86 elija el compilador Hermes con detección nativa del SO. EAS falló cuando Gradle intentó ejecutar la ruta `.cmd` como proceso Linux.
+
+## Campanas push de invitacion devocional — 24 de noviembre de 2026
+
+- La app no tiene hoy un registro ni un canal de difusion push general. Los recordatorios devocionales existentes son locales y las notificaciones remotas actuales son alertas privadas de acompanamiento; no reutilizarlas para campañas.
+- No enviar una invitacion devocional a todas las instalaciones ni inferir consentimiento del permiso general del sistema, de una cuenta, del uso de Palabra o del vinculo con una persona de confianza. Antes de registrar un token, obtener consentimiento separado, previo, informado, opcional y revocable para este proposito; guardar prueba versionada del consentimiento y cumplir la baja.
+- El token push es un identificador persistente del dispositivo, no es anonimo. Una suscripcion a contenido devocional puede revelar convicciones religiosas. Usar minimizacion, retencion definida, acceso administrativo con MFA, despacho idempotente y texto neutro en pantalla bloqueada; no incluir contenido, progreso ni actividad espiritual en el payload.
+- No activar ni desplegar una campaña de invitaciones devocionales hasta que el aviso de privacidad y el tratamiento con Expo tengan revision legal colombiana; describir en la app el proposito, datos, proveedor, retencion, opcion de baja y visibilidad del nombre/icono de la app. El consentimiento no reemplaza esta revision.
+- Toda campaña debe contar solo suscripciones activas que dieron ese consentimiento especifico, procesar tokens invalidos y permitir previsualizar audiencia y copy antes del envio. La aceptacion del proveedor de push no prueba entrega al dispositivo.
+
+## Confirmacion de correo en registro — 22 de noviembre de 2026
+
+- La pantalla de reenvio debe mostrar el error de autenticacion categorizado (limite de frecuencia, proveedor de correo o red). No afirmar que el usuario debe revisar su conexion si el error no confirma una falla de red.
+- Un `signUp` exitoso solo confirma que Supabase acepto la solicitud; no demuestra que el mensaje llego a la bandeja. El proveedor de correo predeterminado de Supabase tiene limites bajos y entrega de mejor esfuerzo; beta externa requiere validar SMTP de produccion, registros Auth y entregabilidad antes de atribuirlo al cliente iOS.
+- Si Supabase Auth tiene CAPTCHA habilitado, cada operacion protegida necesita su propio token vigente. El reenvio de confirmacion usa `/auth/v1/resend` y debe abrir Turnstile y enviar `options.captchaToken`; un `signUp` exitoso no garantiza que un reenvio posterior funcione. Confirmado en produccion: los POST de reenvio respondian 400 `captcha protection: request disallowed (no captcha_token found)` mientras el registro daba 200.
+- Si el estado de confirmacion de correo usa un `return` condicional propio, debe montar tambien `TurnstileChallengeModal`. No basta con cambiar `captchaVisible`: un modal que solo existe en la rama normal de acceso nunca se presenta en la pantalla de confirmacion; esto deja el boton de reenvio aparentemente inerte y no genera una llamada `/resend` en Auth.
+
 ## Checkpoint Android 1.3.60 (73) — 19 de noviembre de 2026
 
 - Pixel 9, versión instalada desde prueba interna: el usuario confirmó activación de VPN, navegación normal y VPN aún activa tras la prueba.
@@ -615,6 +681,7 @@ Para pruebas en celular, seguir `docs/TESTING-CELULAR.md`.
 - El usuario confirmó que la compilación más alta disponible en TestFlight era la 35; la candidata siguiente se prepara con número 36. Este número no acredita carga ni distribución.
 - EAS también ejecuta `npm ci` durante la compilación; el perfil de producción debe usar `NPM_CONFIG_LEGACY_PEER_DEPS=true` para respetar el modo del lockfile. La advertencia de compatibilidad entre Expo y Worklets continúa vigente.
 - El flujo de GitHub para TestFlight debe usar el perfil `production` de EAS (distribución App Store), no `preview` (instalación interna). EAS ejecuta `npm ci` dentro del build local; tanto el perfil `production` como el workflow deben conservar `NPM_CONFIG_LEGACY_PEER_DEPS=true` para respetar el lockfile creado con peers heredados.
+- El workflow de entrega TestFlight debe subir el IPA App Store mediante `eas submit --platform ios --profile production --path ... --non-interactive` con `EXPO_TOKEN`, después de compilarlo; conservar el artefacto para rastreo. La ejecución de EAS Submit debe confirmarse en App Store Connect antes de decir que está en TestFlight.
 
 ## Android: batería y búsqueda de Google (19 de noviembre de 2026)
 
@@ -646,5 +713,66 @@ Para pruebas en celular, seguir `docs/TESTING-CELULAR.md`.
 - Las ediciones de límites permiten reducir el tiempo sin PIN; para aumentar límites se valida el PIN de confianza y el editor nativo restringe opciones y verifica los cambios antes de guardar.
 - Al volver al primer plano, refrescar autorización Family Controls y mostrar estado pausado con acción para autorizar de nuevo si iOS retiró el permiso. Esto detecta la revocación; no la impide.
 - La build 38 debe compilarse y cargarse en TestFlight antes de anunciar disponibilidad. No se declara QA física completada por el build exitoso.
-- El workflow de entrega TestFlight debe subir el IPA App Store mediante `eas submit --platform ios --profile production --path ... --non-interactive` con `EXPO_TOKEN`, después de compilarlo; conservar el artefacto para rastreo. La ejecución de EAS Submit debe confirmarse en App Store Connect antes de decir que está en TestFlight.
+
+## Versionado y ubicación del AAB Android — 25 de noviembre de 2026
+
+- Antes de entregar un AAB nuevo, comparar su `android.versionCode` con el mayor ya guardado en `C:\Users\millo\Desktop\Clean4Jesus\artifacts\play`; incrementar el código y mantener `app.json` y `android/app/build.gradle` sincronizados. Un AAB con `versionCode` repetido será rechazado por Play Console.
+- Guardar el AAB final en `artifacts/play` del checkout principal junto a las versiones anteriores; una copia en un worktree aislado no basta como entrega persistente.
+- El wrapper Hermes de Windows debe resolver su raíz y el binario Linux desde la ubicación de su propio script; no fijar rutas a `Desktop\Clean4Jesus`, porque compilar un worktree podría leer y sobrescribir el bundle de otro checkout.
+- Antes de entregar un AAB, consultar la huella SHA1 de `android/play-upload.jks` y verificar que coincide con el certificado de carga registrado en Play Console. EAS remoto puede conservar otra clave; no usarla para una actualización ni reemplazar/compartir claves hasta tener la autorización correspondiente.
+- Candidata Android 1.3.62 (75): build EAS completado con credenciales locales autorizadas; SHA1 del AAB coincide con Play (`61:CC:BC:5F:AB:79:15:8F:B2:78:EF:95:C7:18:D8:D7:A8:BA:A0:1A`). Archivo guardado en `C:\Users\millo\Desktop\Clean4Jesus\artifacts\play\Clean4Jesus-1.3.62-75-release.aab`; SHA-256 `D2E7202E04DC6D96822CC6D5397CF0D21FB609E6B676FBE1A858B6465AA75372`. No equivale a una subida a Play Console ni a QA física.
+
+## Android 1.3.63 (76): intento de build Windows — 25 de noviembre de 2026
+
+- Se incrementaron en sincronía `package.json`/lockfile, `app.json` y `android/app/build.gradle` a 1.3.63 (76). El módulo Expo `clean4jesus-ios-protection` requiere `versionName` en `defaultConfig` para configurar Gradle.
+- En este worktree, `:app:bundleRelease :app:assembleRelease` falla repetidamente en Ninja/CMake con `manifest 'build.ninja' still dirty after 100 tries` al compilar `react-native-reanimated` (y también `expo-modules-core`). El error persiste con `--max-workers=1` y tras regenerar únicamente los cachés CMake implicados; no entregar artefactos parciales.
+- No subir el código a EAS ni a otro servicio remoto sin autorización explícita para enviar el proyecto. La revisión automática puede exigir autorización adicional para ese destino/payload. Para reanudar: resolver el ciclo CMake local o solicitar aprobación para build remoto; verificar SHA1 contra el certificado Play antes de entregar el AAB.
+- Diagnóstico adicional: Ninja reporta ausente un archivo Prefab existente bajo una ruta larga; CMake también advierte del límite de longitud. Una unidad `subst` no basta: algunas dependencias resuelven de nuevo la ruta larga y Expo sigue fallando en Ninja. Además, la importación del módulo del widget se corrigió a ruta relativa y Hermes necesita traducir rutas `subst` antes de ejecutar WSL. La ruta de la clave en propiedades Java debe usar barras `/`. Estos cambios no prueban todavía un build exitoso ni una firma válida.
+- El 28 de noviembre se compiló localmente 1.3.63 (76) desde una copia física de ruta corta en el Escritorio, incluyendo el módulo nativo del widget; Gradle terminó correctamente. AAB guardado en `C:\Users\millo\Desktop\Clean4Jesus\artifacts\play\Clean4Jesus-1.3.63-76-release.aab`, SHA-256 `BD5C29D57C4C54302737256B1F7B8830EB65FF0DF910F19AAA31F79864508576`. El certificado coincide con la huella de carga Play `61:CC:BC:5F:AB:79:15:8F:B2:78:EF:95:C7:18:D8:D7:A8:BA:A0:1A`. La generación no equivale a subir a Play ni a validar el funcionamiento en dispositivo.
+
+## Android 1.3.64 (77) y Expo Updates — 28 de noviembre de 2026
+
+- Se añadió `expo-updates` con URL del proyecto Expo `11080973-79ad-4aa0-8a81-2a8148d732c4`, canal `closed-beta` y runtime version literal `1.3.64`; el manifiesto Android debe mantener habilitado Updates, la URL, runtime version y el header de canal.
+- Para la rama Android 1.3.64 (77), usar runtime version literal `1.3.64`: en el workflow bare/native, `eas update` falla con `runtime version policies are not supported` si la app config conserva `{ "policy": "appVersion" }`. Mantener runtime y binario compatibles.
+- Para un cambio nativo, incrementar versión/build y distribuir primero un nuevo AAB; los updates remotos posteriores deben publicarse al canal `closed-beta` con runtime compatible. La activación de OTA no publica por sí misma ningún update.
+- El build Windows terminó localmente desde `C:\Users\millo\Desktop\Clean4Jesus-build-77` con `:app:bundleRelease`. Para este árbol nativo bare, no ejecutar `expo prebuild`: borró módulos personalizados al regenerar `android`; restaurar o sincronizar cambios nativos explícitamente desde una copia íntegra.
+- Candidata 1.3.64 (77): AAB firmado con SHA1 de carga Play correcto `61:CC:BC:5F:AB:79:15:8F:B2:78:EF:95:C7:18:D8:D7:A8:BA:A0:1A`; SHA-256 `7125822571F097379A170DB23CAD08F648374427904793A140FF626CE8424453`. Build correcto no significa que se haya subido a Play ni que el canal OTA haya recibido una publicación.
+
+## Registro y reenvío de confirmación — 28 de noviembre de 2026
+
+- Supabase puede responder 200 a un `signUp` repetido para no revelar si una dirección ya existe. Si `data.user.identities` es un arreglo vacío, no mostrar la pantalla de confirmación: guiar a ingresar con el proveedor existente o al flujo de acceso/recuperación.
+- Un usuario ya confirmado mediante OAuth no necesita un correo `signup`; `/auth/v1/resend` puede responder 200 sin que se envíe una confirmación. El texto de éxito debe indicar que se aceptó la solicitud, no afirmar que se entregó el mensaje. Revisar proveedor y estado de confirmación antes de diagnosticar SMTP.
+- En el panel Supabase, verificar proveedor, estado `Confirmed`, y el evento de Auth: `signup` repetido + `resend` 200 no demuestran entrega SMTP. No pedir más reenvíos para una cuenta confirmada por OAuth; indicar el método de inicio de sesión ya vinculado.
+- La corrección de registro y el texto honesto de reenvío se publicaron por EAS Update para Android en `closed-beta`, runtime `1.3.64` (grupo `2d61ded1-358a-4f7d-8c45-a99565dd0454`). Para recibirla, el tester debe cerrar por completo y volver a abrir la app con internet; nunca subir este OTA como si fuera un AAB.
+
+## Ficha de Google Play y capturas — 28 de noviembre de 2026
+
+- La descripción pública debe expresar directamente que Clean4Jesus bloquea pornografía y contenido para adultos, con límites honestos sobre cobertura, permisos y compatibilidad; no afirmar protección total.
+- Para recursos de la ficha, usar el ícono oficial y capturas actuales de la app. No reutilizar capturas de versiones antiguas ni pantallas simuladas como si fueran capturas reales.
+- No publicar en la ficha capturas que revelen testimonios, nombres u otra información personal de usuarios sin permiso explícito para su divulgación pública. Preferir pantallas funcionales sin contenido identificable.
+- Play Console puede exigir capturas en relación 9:16; cuando una captura real de teléfono tenga una proporción más alta, agregar márgenes neutros laterales para ajustarla sin recortar ni alterar la interfaz. Verificar la proporción y revisar visualmente antes de subir.
+- Dejar la ficha en borrador hasta que los recursos obligatorios estén completos y revisados; guardar el borrador no equivale a enviar la ficha o publicar la app.
+
+## Declaración de Accesibilidad para Google Play — 28 de noviembre de 2026
+
+- Antes de abrir los Ajustes de Accesibilidad en Android, mostrar divulgación destacada y exigir una aceptación afirmativa sin preseleccionar. Guardar una versión de consentimiento local para poder invalidarla si cambia el uso del servicio.
+- Toda entrada que abre los Ajustes de Accesibilidad debe pasar por la misma pantalla de divulgación; no basta con cubrir solo el onboarding inicial.
+- Describir con precisión el análisis local del texto visible: el texto y el historial no se guardan ni se envían. Si se usa acompañamiento, explicar la señal técnica genérica asociada al dispositivo y el posible aviso genérico a la persona de confianza.
+- Un OTA solo entrega JavaScript/recursos a una build con runtime compatible; no modifica manifiesto, permisos nativos ni declaraciones de Google Play. La divulgación preparada para 1.3.64 (77) no corrige el borrador 1.3.63 (76) ni lo actualiza: subir/seleccionar la build 77 para que los testers puedan recibir el runtime 1.3.64.
+- Publicar OTA desde una copia limpia de la fuente usada para la build destino, incorporando solo los cambios previstos. No enviar el árbol de trabajo completo cuando contenga cambios pendientes ajenos.
+- Publicación realizada para Android en el canal `closed-beta`, runtime `1.3.64`, grupo `69ddf30b-f568-4a36-a58c-f0d54b2a936c` (update `01a223e6-dc66-7b62-9acc-6b832dc86c0e`). La exportación JavaScript terminó correctamente y EAS confirmó `Published!`; esto no acredita recepción en el dispositivo ni reemplaza la declaración del servicio en Play Console.
+
+## Nequi en Android y AAB de beta cerrada — 5 de diciembre de 2026
+
+- Normalizar el package ID antes de clasificar apps financieras. `com.nequi.MobileApp` (normalizado a `com.nequi.mobileapp`) debe omitir el handoff bancario que apaga Accesibilidad, igual que Nu; ambas apps permanecen fuera del análisis de contenido.
+- El código 79 (1.4.0) era la versión Android reportada como vigente para la beta cerrada. Para esta actualización se dejó `versionCode 80` sincronizado en `app.json` y `android/app/build.gradle`; se conservó el nombre Android 1.4.0 y no se cambió el build iOS.
+- En el checkout de ruta larga, Ninja falló con `manifest 'build.ninja' still dirty after 100 tries`. Una copia completa nueva y sin cachés nativas en `C:\c4j80` compiló con `:app:bundleRelease` exitosamente; no borrar ni reutilizar staging previos para evitar mezclar árboles.
+- AAB generado y firmado: `C:\Users\millo\Desktop\Clean4Jesus\artifacts\play\Clean4Jesus-1.4.0-80-release.aab`; SHA-256 `1349E59370856ED8846D75451793FEC285C53F14727B995F321BD5715F092747`; SHA1 del certificado `61:CC:BC:5F:AB:79:15:8F:B2:78:EF:95:C7:18:D8:D7:A8:BA:A0:1A`, coincidente con el certificado de carga de Play.
+- Generar el AAB no lo carga a Play Console ni lo publica en la prueba cerrada. Verificar el archivo final y cargarlo manualmente en la pista cerrada; no presentarlo como ya distribuido ni como probado físicamente en Nequi.
+
+## Sincronización entre equipos y archivos locales — 10 de diciembre de 2026
+
+- Antes de sincronizar desde un equipo nuevo, consultar la cabeza real de la rama remota; las referencias `origin/*` locales pueden estar obsoletas. Si el checkout tiene cambios sin commit y una base atrasada, conservarlos en una rama de respaldo separada y basada en la última cabeza de GitHub; no sobrescribir una rama remota a la fuerza.
+- Mantener fuera del repositorio `.codex-attachments/`, los fotogramas `.codex-video-*.png` y todos los resultados `**/build/`; son datos de sesión o cachés de compilación, no fuente compartible. Los binarios de tienda y las claves de firma se conservan en su almacenamiento de artefactos/credenciales, no como cambios de código.
+- Android `versionCode` e iOS `buildNumber` son contadores independientes. Al sincronizar código compartido, verificar cada valor por plataforma y no inferir que un commit o build local haya sido enviado a una tienda.
 

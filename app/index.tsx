@@ -23,12 +23,12 @@ import { WelcomeAuthScreen } from "@/features/onboarding/WelcomeAuthScreen";
 import { hasPin } from "@/features/pin/pinService";
 import {
   hasCompletedAccessibilityOnboarding,
+  hasAccessibilityDisclosureConsent,
   isAccessibilityInterventionActive,
   isLocalDnsVpnActive,
   markAccessibilityOnboardingCompleted,
   startLocalDnsVpn,
 } from "@/features/shield/localDnsVpnService";
-import { openAndroidAccessibilitySettings } from "@/features/shield/androidProtectionService";
 import {
   enableShield,
   getShieldEnabled,
@@ -528,18 +528,26 @@ function AndroidGateScreen() {
 
   useEffect(() => {
     void (async () => {
-      const [currentShield, pinExists, vpnActive, accessibilityActive, completedAccessibilityOnboarding] =
+      const [currentShield, pinExists, vpnActive, accessibilityActive, completedAccessibilityOnboarding, disclosureAccepted] =
         await Promise.all([
           getShieldEnabled(),
           hasPin(),
           isLocalDnsVpnActive(),
           isAccessibilityInterventionActive(),
           hasCompletedAccessibilityOnboarding(),
+          hasAccessibilityDisclosureConsent(),
         ]);
       if (!pinExists) {
         router.replace("/pin-setup?after=shield-setup");
         return;
       }
+      // Android may retain the system Accessibility permission after app data is cleared.
+      // Never infer disclosure consent or skip the explanation from that OS-level state.
+      if (!disclosureAccepted) {
+        router.replace(`/android-protection?step=${vpnActive ? "accessibility" : "vpn"}`);
+        return;
+      }
+
       let accessibilityConfigured = completedAccessibilityOnboarding;
       if (accessibilityActive) {
         if (!accessibilityConfigured) {
@@ -705,7 +713,7 @@ function AndroidGateScreen() {
               <Text style={styles.setupLinkText}>{copy.vpn}</Text>
             </Pressable>
             <Pressable
-              onPress={() => void openAndroidAccessibilitySettings()}
+              onPress={() => router.replace("/android-protection?step=accessibility")}
               style={[styles.setupLink, accessibilityReady && styles.setupLinkReady]}
             >
               <MaterialCommunityIcons color={colors.primaryDark} name="access-point" size={16} />

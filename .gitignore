@@ -68,5 +68,12 @@ android/.play-signing.properties
 # local AI / editor metadata
 .claude/
 
+# Local Codex attachments and generated preview frames are workstation-specific.
+.codex-attachments/
+.codex-video-*.png
+
+# Gradle outputs may also be generated inside local Expo modules.
+**/build/
+
 # Separately cloned architecture tool; keep its own Git history and artifacts local.
 /archify/

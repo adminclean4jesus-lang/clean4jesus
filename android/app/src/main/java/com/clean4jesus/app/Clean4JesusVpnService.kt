@@ -120,6 +120,8 @@ class Clean4JesusVpnService : VpnService() {
       .addDnsServer(VPN_DNS)
       .addRoute(VPN_DNS, 32)
       .setMtu(1500)
+      // Reads wait for a packet instead of treating the normal EAGAIN state as a failure.
+      .setBlocking(true)
       .establish()
       ?: run {
         setActive(false)
@@ -173,7 +175,7 @@ class Clean4JesusVpnService : VpnService() {
     while (running.get()) {
       try {
         val length = input.read(packetBuffer)
-        if (length <= 0) continue
+        if (length <= 0) throw IOException("VPN interface closed")
         if (!isDnsQueryPacket(packetBuffer, length)) continue
         val packet = packetBuffer.copyOf(length)
         executor.execute {
@@ -208,7 +210,13 @@ class Clean4JesusVpnService : VpnService() {
           }
         }
       } catch (_: Exception) {
-        if (!running.get()) break
+        if (running.get() && vpnInterface === descriptor) {
+          setDesiredEnabled(this, false)
+          stopVpn()
+          notifyDnsFailure()
+          stopSelf()
+        }
+        break
       }
     }
     } finally {

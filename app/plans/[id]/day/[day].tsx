@@ -12,6 +12,8 @@ import { Screen } from "@/components/Screen";
 import { WordArtwork } from "@/components/WordArtwork";
 import { useAppAppearance } from "@/features/appearance/AppearanceProvider";
 import { useDevotionalCatalog } from "@/features/devotionalPlans/DevotionalCatalogProvider";
+import { DevotionalDayCelebration } from "@/features/devotionalPlans/DevotionalDayCelebration";
+import { DevotionalShareAction, DevotionalShareCardPreview } from "@/features/devotionalPlans/DevotionalShareAction";
 import { useDevotionalPlanDetail } from "@/features/devotionalPlans/useDevotionalPlanDetail";
 import {
   completeDevotionalPlanDay,
@@ -43,6 +45,9 @@ export default function DevotionalPlanDayScreen() {
   const { loading: detailLoading, plan } = useDevotionalPlanDetail(summary ? planId : null);
   const planDay = plan?.days.find((item) => item.day === dayNumber) ?? null;
   const [enrollment, setEnrollment] = useState<DevotionalPlanEnrollment | null>(null);
+  const [celebrationVisible, setCelebrationVisible] = useState(false);
+  const [sharePreviewVisible, setSharePreviewVisible] = useState(false);
+  const [completing, setCompleting] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -90,16 +95,27 @@ export default function DevotionalPlanDayScreen() {
   const completedRatio = resolvedPlan.days.length ? enrollment.completedDays.length / resolvedPlan.days.length : 0;
 
   async function handleComplete() {
-    const next = await completeDevotionalPlanDay(planId, resolvedPlanDay.day);
-    setEnrollment(next);
-    await syncDevotionalReminder({
-      ...(await getDevotionalPlanProgress()),
-      [planId]: next,
-    });
-    router.replace(`/plans/${planId}`);
+    if (completing || completed) return;
+    setCompleting(true);
+    try {
+      const next = await completeDevotionalPlanDay(planId, resolvedPlanDay.day);
+      setEnrollment(next);
+      try {
+        await syncDevotionalReminder({
+          ...(await getDevotionalPlanProgress()),
+          [planId]: next,
+        });
+      } catch {
+        // The completed reading is saved locally even if its reminder cannot be rescheduled.
+      }
+      setCelebrationVisible(true);
+    } finally {
+      setCompleting(false);
+    }
   }
 
   return (
+    <>
     <Screen>
       <AppHeader
         eyebrow={flowText(language, "day.of", { day: resolvedPlanDay.day, total: resolvedPlan.days.length })}
@@ -175,7 +191,15 @@ export default function DevotionalPlanDayScreen() {
 
           <PrimaryButton
             label={flowText(language, completed ? "day.back" : "day.markDone")}
+            disabled={!completed && completing}
             onPress={completed ? () => router.replace(`/plans/${resolvedPlan.id}`) : handleComplete}
+          />
+
+          <DevotionalShareAction
+            dayLabel={flowText(language, "day.of", { day: resolvedPlanDay.day, total: resolvedPlan.days.length })}
+            planTitle={resolvedPlan.title}
+            quote={visual.promise}
+            reference={resolvedPlanDay.reference}
           />
 
           {!completed && nextDay ? (
@@ -190,6 +214,34 @@ export default function DevotionalPlanDayScreen() {
         </LinearGradient>
       </View>
     </Screen>
+    <DevotionalDayCelebration
+      day={resolvedPlanDay.day}
+      nextDay={nextDay?.day}
+      totalDays={resolvedPlan.days.length}
+      onContinue={() => {
+        setCelebrationVisible(false);
+        if (nextDay) router.replace(`/plans/${resolvedPlan.id}/day/${nextDay.day}`);
+      }}
+      onReturn={() => {
+        setCelebrationVisible(false);
+        router.replace(`/plans/${resolvedPlan.id}`);
+      }}
+      onShare={() => {
+        setCelebrationVisible(false);
+        setSharePreviewVisible(true);
+      }}
+      planTitle={resolvedPlan.title}
+      visible={celebrationVisible}
+    />
+    <DevotionalShareCardPreview
+      dayLabel={flowText(language, "day.of", { day: resolvedPlanDay.day, total: resolvedPlan.days.length })}
+      onClose={() => setSharePreviewVisible(false)}
+      planTitle={resolvedPlan.title}
+      quote={visual.promise}
+      reference={resolvedPlanDay.reference}
+      visible={sharePreviewVisible}
+    />
+    </>
   );
 }
 

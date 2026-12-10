@@ -3,12 +3,20 @@
     "name": "Clean4Jesus",
     "slug": "clean4jesus",
     "scheme": "clean4jesus",
-    "version": "1.3.61",
+    "version": "1.4.0",
+    "runtimeVersion": "1.3.64",
+    "updates": {
+      "url": "https://u.expo.dev/11080973-79ad-4aa0-8a81-2a8148d732c4",
+      "fallbackToCacheTimeout": 15000,
+      "requestHeaders": {
+        "expo-channel-name": "closed-beta"
+      }
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "android": {
-      "versionCode": 72,
+      "versionCode": 80,
       "package": "com.clean4jesus.app",
       "adaptiveIcon": {
         "backgroundColor": "#02174B",
@@ -22,7 +30,7 @@
     "ios": {
       "appleTeamId": "Z7NA7KP494",
       "bundleIdentifier": "com.clean4jesus.app",
-      "buildNumber": "39",
+      "buildNumber": "40",
       "supportsTablet": false,
       "entitlements": {
         "com.apple.developer.family-controls": true,
@@ -40,6 +48,32 @@
     "plugins": [
       "expo-router",
       "@bacons/apple-targets",
+      "expo-updates",
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "DevotionalHomeWidget",
+              "displayName": "Palabra de hoy",
+              "description": "Tu versículo diario y los días que llevas en racha.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "minWidth": 250,
+                "minHeight": 120,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2
+              }
+            }
+          ]
+        }
+      ],
+      "./plugins/withDevotionalAndroidWidget",
       [
         "expo-splash-screen",
         {
@@ -113,4 +147,3 @@
     }
   }
 }
-

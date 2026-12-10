@@ -25,6 +25,9 @@ class Clean4JesusAccessibilityService : AccessibilityService() {
   private var lastFullTreeScanPackage: String? = null
   private var foregroundPackage: String? = null
   private var foregroundStartedAt = 0L
+  private var googleSearchScanScheduled = false
+  private val signalPunctuation = Regex("""[\p{Punct}\p{IsWhiteSpace}]+""")
+  private val signalWhitespace = Regex("""\s+""")
   private val mainHandler = Handler(Looper.getMainLooper())
   companion object {
     const val EXTRA_BLOCK_REASON = "clean4jesus.block_reason"
@@ -40,6 +43,7 @@ class Clean4JesusAccessibilityService : AccessibilityService() {
     private const val LEGACY_PREF_DISABLE_AFTER_ONBOARDING = "disable_after_onboarding"
     private const val PREF_APP_USAGE_PREFIX = "app_usage_"
     private const val MAX_TRACKED_EVENT_GAP_MS = 15_000L
+    private const val USAGE_PERSIST_INTERVAL_MS = 5_000L
     private const val FULL_TREE_SCAN_INTERVAL_MS = 800L
     private const val MAX_FULL_TREE_NODES = 160
     private const val MAX_SOURCE_TREE_NODES = 48
@@ -115,7 +119,8 @@ class Clean4JesusAccessibilityService : AccessibilityService() {
     "com.brave.browser",
     "com.microsoft.emmx",
     "com.opera.browser",
-    "com.duckduckgo.mobile.android"
+    "com.duckduckgo.mobile.android",
+    "com.google.android.googlequicksearchbox"
   )
 
   private val socialPackages = setOf(
@@ -258,6 +263,12 @@ class Clean4JesusAccessibilityService : AccessibilityService() {
   private val browserContextSignals = listOf(
     "search",
     "results",
+    // Chromium/Brave expose omnibox queries under these resource IDs; include
+    // them so a sensitive query is interrupted before the user submits it.
+    "url_bar",
+    "omnibox",
+    "suggestions",
+    "autocomplete",
     "google",
     "bing",
     "duckduckgo",
@@ -282,6 +293,13 @@ class Clean4JesusAccessibilityService : AccessibilityService() {
       stopForegroundTracking(now)
       return
     }
+    if (packageName == "com.google.android.googlequicksearchbox") {
+      // Google contains private non-search surfaces, so do not track app usage
+      // or inspect the event itself. Only inspect visible search containers.
+      stopForegroundTracking(now)
+      scheduleGoogleSearchScan()
+      return
+    }
     trackForegroundPackage(packageName, now)
     if (!watchedPackages.contains(packageName)) return
     if (now - lastInterruptionAt < 6000) return
@@ -302,12 +320,10 @@ class Clean4JesusAccessibilityService : AccessibilityService() {
         append(collectText(event.source, MAX_SOURCE_TREE_NODES))
       }
     }.take(MAX_SIGNAL_TEXT_CHARS).normalizeForSignals()
-
-    val fingerprint = signalFingerprint(packageName, visibleText)
-    if (isApprovedFalsePositive(packageName, fingerprint)) return
-
     val reason = getBlockReason(packageName, visibleText)
     if (reason != null) {
+      val fingerprint = signalFingerprint(packageName, visibleText)
+      if (isApprovedFalsePositive(packageName, fingerprint)) return
       lastInterruptionAt = now
       launchInterruption(reason, packageName, fingerprint)
     }
@@ -325,6 +341,8 @@ class Clean4JesusAccessibilityService : AccessibilityService() {
   override fun onInterrupt() = Unit
 
   override fun onDestroy() {
+    mainHandler.removeCallbacksAndMessages(null)
+    googleSearchScanScheduled = false
     persistForegroundUsage(System.currentTimeMillis())
     if (activeInstance === this) {
       activeInstance = null
@@ -352,6 +370,44 @@ class Clean4JesusAccessibilityService : AccessibilityService() {
     if (node == null || maxNodes <= 0) return ""
     val remainingNodes = intArrayOf(maxNodes)
     return collectText(node, 0, remainingNodes)
+  }
+
+  private fun scheduleGoogleSearchScan() {
+    if (googleSearchScanScheduled) return
+    googleSearchScanScheduled = true
+    mainHandler.postDelayed({
+      googleSearchScanScheduled = false
+      if (System.currentTimeMillis() - lastInterruptionAt < 6000) return@postDelayed
+      val packageName = "com.google.android.googlequicksearchbox"
+      val visibleText = collectGoogleSearchText().take(MAX_SIGNAL_TEXT_CHARS).normalizeForSignals()
+      val reason = getBlockReason(packageName, visibleText) ?: return@postDelayed
+      val fingerprint = signalFingerprint(packageName, visibleText)
+      if (isApprovedFalsePositive(packageName, fingerprint)) return@postDelayed
+      lastInterruptionAt = System.currentTimeMillis()
+      launchInterruption(reason, packageName, fingerprint)
+    }, 200L)
+  }
+
+  // The Google app contains more than search. Inspect only the visible query
+  // and results containers, never unrelated Google surfaces or event text.
+  private fun collectGoogleSearchText(): String {
+    val root = rootInActiveWindow ?: return ""
+    if (root.packageName?.toString() != "com.google.android.googlequicksearchbox") return ""
+    val ids = listOf(
+      "googleapp_query_input_screen_fragment",
+      "googleapp_search_box_fragment_container",
+      "googleapp_results_fragment"
+    )
+    val budget = intArrayOf(MAX_FULL_TREE_NODES)
+    return buildString {
+      for (id in ids) {
+        val nodes = root.findAccessibilityNodeInfosByViewId("com.google.android.googlequicksearchbox:id/$id")
+        for (node in nodes) {
+          if (budget[0] <= 0) return@buildString
+          if (node.isVisibleToUser) append(collectText(node, 0, budget))
+        }
+      }
+    }
   }
 
   private fun collectText(node: AccessibilityNodeInfo?, depth: Int, remainingNodes: IntArray): String {
@@ -396,8 +452,8 @@ class Clean4JesusAccessibilityService : AccessibilityService() {
 
   private fun String.normalizeForSignals(): String {
     return lowercase()
-      .replace(Regex("""[\p{Punct}\p{IsWhiteSpace}]+"""), " ")
-      .replace(Regex("""\s+"""), " ")
+      .replace(signalPunctuation, " ")
+      .replace(signalWhitespace, " ")
       .trim()
   }
 
@@ -462,8 +518,9 @@ class Clean4JesusAccessibilityService : AccessibilityService() {
     // Contactless payments are not a bank-app session: never interrupt Wallet.
     if (normalized == "com.google.android.apps.walletnfcrel" ||
         normalized.startsWith("com.google.android.apps.walletnfcrel.")) return false
-    // Trial: do not stop accessibility for Nu; it remains excluded from scanning.
+    // Keep accessibility enabled for Nu and Nequi, but exclude both from content scanning.
     if (normalized == "com.nu.production") return false
+    if (normalized == "com.nequi.mobileapp") return false
     if (trustedPackagePrefixes.any { normalized.startsWith(it) && (it.contains("nu") || it.contains("nubank")) }) return true
     if (trustedFinancialPackagePrefixes.any { normalized.startsWith(it) }) return true
     return trustedFinancialKeywords.any { normalized.contains(it) }
@@ -616,7 +673,9 @@ class Clean4JesusAccessibilityService : AccessibilityService() {
 
   private fun trackForegroundPackage(packageName: String, now: Long) {
     if (foregroundPackage == packageName) {
-      persistForegroundUsage(now)
+      if (now < foregroundStartedAt || now - foregroundStartedAt >= USAGE_PERSIST_INTERVAL_MS) {
+        persistForegroundUsage(now)
+      }
       return
     }
     persistForegroundUsage(now)
@@ -673,6 +732,7 @@ class Clean4JesusAccessibilityService : AccessibilityService() {
     val key = temporaryUnlockKey(packageName)
     val elapsedNow = SystemClock.elapsedRealtime()
     val until = prefs.getLong(key, 0L)
+    if (until <= 0L) return false
     val savedBoot = prefs.getInt(temporaryUnlockBootKey(packageName), -1)
     if (savedBoot != currentBootCount() || until <= elapsedNow) {
       prefs.edit().remove(key).remove(temporaryUnlockBootKey(packageName)).apply()

@@ -11,6 +11,7 @@ import { Screen } from "@/components/Screen";
 import { WordArtwork } from "@/components/WordArtwork";
 import { useAppAppearance } from "@/features/appearance/AppearanceProvider";
 import { useDevotionalCatalog } from "@/features/devotionalPlans/DevotionalCatalogProvider";
+import { syncDevotionalHomeWidget } from "@/features/devotionalPlans/devotionalWidgetService";
 import {
   getDevotionalPlanProgress,
   getMissedPlanDaysCount,
@@ -142,7 +143,9 @@ export default function DevotionalScreen() {
   }
 
   async function handleRead() {
-    setHabits(await markDevotionalRead());
+    const nextHabits = await markDevotionalRead();
+    setHabits(nextHabits);
+    await syncDevotionalHomeWidget(devotional, nextHabits, language);
   }
 
   if (!checked || !habits) {

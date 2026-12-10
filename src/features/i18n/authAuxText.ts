@@ -18,7 +18,7 @@ const copy = {
     captchaConfig: { captcha_https_required: "La verificación humana requiere una dirección HTTPS.", captcha_site_key_missing: "Falta configurar la clave pública de Turnstile." },
     authErrors: {
       access_failed: "No pudimos completar el acceso. Intenta nuevamente.",
-      already_registered: "Ese correo ya tiene una cuenta.",
+      already_registered: "Ese correo ya tiene una cuenta. Inicia sesión; si la creaste con Google, usa «Continuar con Google».",
       captcha_failed: "No pudimos completar la verificación humana. Intenta nuevamente.",
       delete_failed: "No pudimos eliminar la cuenta. Intenta nuevamente o contacta soporte.",
       delete_unconfirmed: "No pudimos confirmar la eliminación. Intenta nuevamente o contacta soporte.",

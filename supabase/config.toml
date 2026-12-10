@@ -395,6 +395,9 @@ verify_jwt = false
 [functions.accountability-signal]
 verify_jwt = false
 
+[functions.general-push-subscription]
+verify_jwt = false
+
 [functions.accountability-health]
 verify_jwt = false
 

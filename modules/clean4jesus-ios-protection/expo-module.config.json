@@ -1,7 +1,10 @@
 {
   "name": "clean4jesus-ios-protection",
-  "platforms": ["ios"],
+  "platforms": ["ios", "android"],
   "ios": {
     "modules": ["Clean4JesusIosProtectionModule"]
+  },
+  "android": {
+    "modules": ["com.clean4jesus.protection.Clean4JesusIosProtectionModule"]
   }
 }

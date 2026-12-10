@@ -229,6 +229,11 @@ export function CommunityAuthGate({ presentation = "card" }: CommunityAuthGatePr
           <Text style={styles.textAction}>{copy.anotherEmail}</Text>
         </Pressable>
         <Text style={styles.privacy}>{copy.pending}</Text>
+        <TurnstileChallengeModal
+          onCancel={() => setCaptchaVisible(false)}
+          onSolved={handleCaptchaSolved}
+          visible={captchaVisible}
+        />
       </View>
     );
   }

@@ -1,5 +1,6 @@
 import { getDevotionalPlanSummaryFromCatalog, getLatestDevotionalCatalog } from "@/features/devotionalPlans/devotionalCatalogStore";
 import { markDevotionalRead } from "@/features/habits/habitService";
+import { syncDevotionalHomeWidget } from "./devotionalWidgetService";
 import { getJson, setJson, storageKeys } from "@/services/storage";
 import { DevotionalPlanEnrollment, DevotionalPlanProgress } from "@/types/devotionalPlan";
 
@@ -64,7 +65,8 @@ export async function completeDevotionalPlanDay(planId: string, day: number): Pr
     [planId]: next,
   });
 
-  await markDevotionalRead();
+  const habits = await markDevotionalRead();
+  await syncDevotionalHomeWidget(undefined, habits);
   return next;
 }
 
