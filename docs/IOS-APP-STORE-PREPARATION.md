@@ -22,6 +22,13 @@ La información histórica de abajo no describe el estado actual. En esta audito
 - No repetir el workflow no interactivo hasta resolver el provisioning del widget desde EAS/Apple Developer con la persona titular. Luego ejecutar build y verificar que el artifact y el paso TestFlight terminan con éxito. Build 41 puede reutilizarse porque no llegó a generarse ni subirse.
 - PR borrador #26 contiene la candidata y permanece sin merge. Android no se modificó.
 
+### Provisioning del target del widget — 12 de diciembre de 2026
+
+- Se verificó en Apple Developer que el App ID explícito `com.clean4jesus.app.ExpoWidgetsTarget` ya existe en el equipo `Z7NA7KP494`.
+- Se creó en Apple Developer el perfil de distribución App Store `Clean4Jesus Widgets App Store 2026-12`, asociado a ese App ID y al certificado de distribución existente; vence el 26 de julio de 2027. Esto no revocó ni reemplazó el certificado existente.
+- Apple muestra el enlace de descarga del perfil, pero Chrome bloqueó la descarga al abrirlo (`ERR_BLOCKED_BY_CLIENT`). El archivo `.mobileprovision` aún no está importado a EAS. Por eso el bloqueo para el build 41 sigue abierto y no se debe reintentar el workflow todavía.
+- Próximo paso: descargar manualmente ese perfil desde Apple Developer y cargarlo en el wizard de credenciales iOS de EAS para `com.clean4jesus.app.ExpoWidgetsTarget`, usando el certificado de distribución ya guardado. Confirmar en Expo que ambos quedaron asociados como perfil App Store; después se puede reintentar el workflow GitHub iOS y comprobar IPA y subida a TestFlight.
+
 ### Inspección de App Store Connect — 12 de diciembre de 2026
 
 - El borrador de la versión iOS muestra `1.4.1`, estado **En preparación para el envío**. No tiene compilación asociada; la candidata `1.4.1 (41)` tampoco existe como IPA. No pulsar “Añadir a revisión” hasta asociar una IPA procesada y completar los datos del equipo revisor.
