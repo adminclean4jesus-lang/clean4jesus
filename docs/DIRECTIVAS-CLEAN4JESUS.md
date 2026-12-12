@@ -11,6 +11,7 @@
 - El iPhone mostró al guardar límites `InvalidArgsNumberException: Received 2 arguments, but 1 was expected`. La interfaz JS y el binario nativo pueden quedar desalineados por OTA; revisar runtime/channel y reproducir en una IPA nueva antes de producción. No declarar validada la protección de límites hasta que guardar, reducir y aumentar con PIN funcione en hardware real.
 - Candidata local de producción iOS: `1.4.1 (41)`, runtime `ios-1.4.1-41`, perfil/canal `ios-production`; Android conserva `1.4.0 (80)` y el canal `closed-beta`. `app.config.js` debe mantener también la exclusión de `@bacons/apple-targets` cuando `CLEAN4JESUS_PLATFORM=android`. El workflow macOS compila y sube automáticamente a TestFlight; no despacharlo como si fuera una compilación local inocua.
 - El preflight `npm run test:ios:readiness` confirma configuración estática y enumera gates manuales sin marcarlos cumplidos. El build, Family Controls Distribution, privacidad/metadatos, cuenta de revisión, eliminación, QA en iPhone y revisión pública requieren evidencia externa real.
+- En el build de iOS 1.4.1 (41), GitHub Actions falló antes de producir IPA porque EAS no tiene credenciales/provisioning configurado para el nuevo target `ExpoWidgetsTarget` (`com.clean4jesus.app.ExpoWidgetsTarget`). El build 40 exitoso no incluía ese target. No repetir el build no interactivo hasta provisionar ese target y verificar que EAS lo asoció a un perfil de App Store; el fallo no consumió el número 41 ni produjo una IPA.
 
 ## Confirmación de correo en registro — 22 de noviembre de 2026
 

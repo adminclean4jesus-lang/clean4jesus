@@ -15,9 +15,16 @@ La información histórica de abajo no describe el estado actual. En esta audito
 - Se integraron selectivamente cambios iOS del historial probado: límites de 15 minutos a 4 horas, bloqueos inmediatos consistentes y ajuste de teclado para el campo de persona de confianza. El teclado se habilita solo en esa pantalla iOS.
 - La candidata local queda separada como iOS `1.4.1 (41)`, runtime `ios-1.4.1-41`, perfil/canal EAS `ios-production`. Android permanece `1.4.0 (versionCode 80)` y en `closed-beta`. No se ha compilado ni cargado todavía la candidata iOS.
 
+### Resultado del intento de build 41 — 12 de diciembre de 2026
+
+- GitHub Actions run [49022607704](https://github.com/adminclean4jesus-lang/clean4jesus/actions/runs/49022607704) verificó el commit `b4c86f25e67cce562c7442ad1582241b04173e34`, instaló dependencias y confirmó `1.4.1-build-41`, pero el build firmado falló antes de crear la IPA. Los pasos de artifact y carga a TestFlight se omitieron; por tanto no existe una build 41 en TestFlight.
+- El log completó la preparación de cinco targets, pero falló configurando credenciales para el nuevo `ExpoWidgetsTarget` (`com.clean4jesus.app.ExpoWidgetsTarget`): `Credentials are not set up. Run this command again in interactive mode.` El build exitoso 40 no registró este target. Causa operativa confirmada: falta asociar/provisionar las credenciales de distribución para el target del widget; no es un fallo de compilación Swift ni de la lógica de límites.
+- No repetir el workflow no interactivo hasta resolver el provisioning del widget desde EAS/Apple Developer con la persona titular. Luego ejecutar build y verificar que el artifact y el paso TestFlight terminan con éxito. Build 41 puede reutilizarse porque no llegó a generarse ni subirse.
+- PR borrador #26 contiene la candidata y permanece sin merge. Android no se modificó.
+
 ### Bloqueos para declarar lista una candidata pública
 
-1. La configuración estática de la candidata está separada por plataforma; ejecutar `npm run test:ios:readiness` y revisar la evidencia que lista antes de compilar. El siguiente build iOS queda numerado 41; confirmar que App Store Connect aún no lo haya consumido antes de iniciar el workflow.
+1. La configuración estática de la candidata está separada por plataforma; ejecutar `npm run test:ios:readiness` y revisar la evidencia que lista antes de compilar. Build 41 no se consumió: el workflow falló antes de producir IPA por credenciales no configuradas del `ExpoWidgetsTarget`. Provisionar ese target en EAS/Apple Developer antes de volver a ejecutar.
 2. Cerrar la revisión pendiente de TestFlight y ejecutar la matriz en un iPhone con el binario realmente procesado; registrar resultados para Family Controls, selección, límites, PIN, escudo, reporte de uso, revocación, autenticación, Comunidad, navegación, idioma, offline y correo.
 3. Verificar en App Store Connect la ficha pública completa: nombre, descripción, palabras clave, categoría, URL de soporte, URL de privacidad, capturas actuales, clasificación por edad, declaración de privacidad, export compliance y notas/instrucciones de revisión con una cuenta demo funcional si se requiere inicio de sesión.
 4. Verificar que eliminación de cuenta funciona dentro de la app y cubre datos asociados conforme al flujo de borrado; revisar las declaraciones de privacidad frente a telemetría, autenticación, comunidad, notificaciones y datos locales de Screen Time.
