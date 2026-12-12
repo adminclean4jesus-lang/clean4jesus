@@ -19,6 +19,7 @@
 - Las páginas legales públicas son compartidas por plataformas, pero las capacidades difieren: los términos actuales describen VPN/Accesibilidad de Android y omiten Screen Time/Family Controls de iOS. Preparar el texto iOS con Producto/Legal y aprobarlo antes de desplegar cambios; no presentar términos Android como descripción completa del producto iOS.
 - Al editar App Store Connect, alinear el campo de versión del borrador con la versión iOS candidata y verificar el guardado en la propia página. Este cambio de metadatos no implica que exista IPA, que haya un build asociado ni que la app se haya enviado a revisión; mantener cada estado independiente.
 - Antes del envío público, reconciliar los tokens push e identificadores aleatorios de instalación enviados a Supabase con la etiqueta App Privacy. Revisar por separado el opt-in de push general y el token de la persona de confianza; no asumir que la declaración actual de cinco categorías los cubre ni cambiarla sin confirmar propósito, vínculo e implementación con Privacidad/Legal.
+- La eliminación de cuenta también debe probarse con una cuenta moderadora: `false_positive_review_actions.actor_user_id ON DELETE RESTRICT` puede impedir `auth.admin.deleteUser`, y `community_moderation_cases` guarda snapshots de texto/autor sin una tarea de retención visible aunque el aviso diga hasta 24 meses. Resolver con Seguridad/Privacidad y probar la política de retención antes de producción.
 
 ## Confirmación de correo en registro — 22 de noviembre de 2026
 
