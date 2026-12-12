@@ -35,6 +35,17 @@ check("iOS build number matches candidate", app.ios?.buildNumber === readiness.c
 check("iOS runtime is platform-specific", app.ios?.runtimeVersion === readiness.candidate.runtimeVersion && app.runtimeVersion !== app.ios.runtimeVersion, "iOS runtime is missing or shared with Android");
 check("Android version/code preserved", app.version === "1.4.0" && app.android?.versionCode === 80, "Android version or versionCode changed unexpectedly");
 check("Bundle ID and Family Controls entitlement configured", app.ios?.bundleIdentifier === readiness.candidate.bundleIdentifier && app.ios?.entitlements?.["com.apple.developer.family-controls"] === true, "iOS bundle ID or Family Controls entitlement is missing");
+const expectedFamilyControlsTargets = [
+  "com.clean4jesus.app",
+  "com.clean4jesus.app.DeviceActivityMonitor",
+  "com.clean4jesus.app.DeviceActivityReport",
+  "com.clean4jesus.app.ShieldAction",
+  "com.clean4jesus.app.ShieldConfiguration",
+].sort();
+const configuredFamilyControlsTargets = (readiness.familyControlsDistributionTargets ?? [])
+  .map(({ bundleIdentifier }) => bundleIdentifier)
+  .sort();
+check("Family Controls distribution gate covers the app and four Screen Time extensions", JSON.stringify(configuredFamilyControlsTargets) === JSON.stringify(expectedFamilyControlsTargets), "Family Controls distribution target checklist is incomplete or has unexpected bundle IDs");
 check("App Group entitlement configured", app.ios?.entitlements?.["com.apple.security.application-groups"]?.includes("group.com.clean4jesus.app"), "iOS App Group entitlement is missing");
 check("iOS production EAS profile and channel configured", profile?.channel === readiness.candidate.easChannel && profile?.environment === "production" && profile?.distribution === "store", "EAS iOS production profile does not match candidate settings");
 check("iOS dynamic config selects production OTA channel", iosProductionConfig.updates?.requestHeaders?.["expo-channel-name"] === "ios-production", "iOS production config is not pinned to ios-production OTA channel");

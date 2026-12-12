@@ -29,6 +29,12 @@ La información histórica de abajo no describe el estado actual. En esta audito
 - Apple muestra el enlace de descarga del perfil, pero Chrome bloqueó la descarga al abrirlo (`ERR_BLOCKED_BY_CLIENT`). El archivo `.mobileprovision` aún no está importado a EAS. Por eso el bloqueo para el build 41 sigue abierto y no se debe reintentar el workflow todavía.
 - Próximo paso: descargar manualmente ese perfil desde Apple Developer y cargarlo en el wizard de credenciales iOS de EAS para `com.clean4jesus.app.ExpoWidgetsTarget`, usando el certificado de distribución ya guardado. Confirmar en Expo que ambos quedaron asociados como perfil App Store; después se puede reintentar el workflow GitHub iOS y comprobar IPA y subida a TestFlight.
 
+### Entitlement de distribución Family Controls — todos los targets Screen Time
+
+- Apple exige que el Account Holder solicite permiso de distribución Family Controls antes de distribuir la app. Si incluye extensiones Screen Time API, la misma solicitud debe cubrir cada extensión; la aprobación de la app principal por sí sola no es suficiente. Apple indica verificar estado **Assigned** y que el provisioning admita el método de distribución deseado: [Requesting the Family Controls entitlement](https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement).
+- Esta candidata tiene cinco targets con el entitlement: `com.clean4jesus.app`, `com.clean4jesus.app.DeviceActivityMonitor`, `com.clean4jesus.app.DeviceActivityReport`, `com.clean4jesus.app.ShieldAction` y `com.clean4jesus.app.ShieldConfiguration`. `config/ios-release-readiness.json` los enumera expresamente. El target Expo Widgets no es una extensión Screen Time API y no declara este entitlement.
+- Mantener `familyControlsDistributionApproved` pendiente hasta que Apple Developer muestre aprobación/estado Assigned para los cinco bundle IDs requeridos y sus perfiles App Store incluyan la capacidad administrada. La presencia del entitlement en los archivos locales o de un perfil de desarrollo no demuestra aprobación de distribución.
+
 ### Inspección de App Store Connect — 12 de diciembre de 2026
 
 - El borrador de la versión iOS muestra `1.4.1`, estado **En preparación para el envío**. No tiene compilación asociada; la candidata `1.4.1 (41)` tampoco existe como IPA. No pulsar “Añadir a revisión” hasta asociar una IPA procesada y completar los datos del equipo revisor.

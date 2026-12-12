@@ -7,6 +7,28 @@
     "easProfile": "ios-production",
     "easChannel": "ios-production"
   },
+  "familyControlsDistributionTargets": [
+    {
+      "bundleIdentifier": "com.clean4jesus.app",
+      "target": "Main app"
+    },
+    {
+      "bundleIdentifier": "com.clean4jesus.app.DeviceActivityMonitor",
+      "target": "DeviceActivityMonitorExtension"
+    },
+    {
+      "bundleIdentifier": "com.clean4jesus.app.DeviceActivityReport",
+      "target": "DeviceActivityReportExtension"
+    },
+    {
+      "bundleIdentifier": "com.clean4jesus.app.ShieldAction",
+      "target": "ShieldActionExtension"
+    },
+    {
+      "bundleIdentifier": "com.clean4jesus.app.ShieldConfiguration",
+      "target": "ShieldConfigurationExtension"
+    }
+  ],
   "manualGates": {
     "testFlightReviewApproved": false,
     "deviceQaPassed": false,
