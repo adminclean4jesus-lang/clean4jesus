@@ -18,6 +18,7 @@
 - No completar por inferencia los formularios de distribución regional. La evaluación de seguridad/AIGC de China continental y los datos del comerciante para DSA dependen de los territorios seleccionados y la situación real del titular; confirmar antes de responder. La información de accesibilidad de App Store es opcional y solo se declara si está verificada en el binario.
 - Las páginas legales públicas son compartidas por plataformas, pero las capacidades difieren: los términos actuales describen VPN/Accesibilidad de Android y omiten Screen Time/Family Controls de iOS. Preparar el texto iOS con Producto/Legal y aprobarlo antes de desplegar cambios; no presentar términos Android como descripción completa del producto iOS.
 - Al editar App Store Connect, alinear el campo de versión del borrador con la versión iOS candidata y verificar el guardado en la propia página. Este cambio de metadatos no implica que exista IPA, que haya un build asociado ni que la app se haya enviado a revisión; mantener cada estado independiente.
+- Antes del envío público, reconciliar los tokens push e identificadores aleatorios de instalación enviados a Supabase con la etiqueta App Privacy. Revisar por separado el opt-in de push general y el token de la persona de confianza; no asumir que la declaración actual de cinco categorías los cubre ni cambiarla sin confirmar propósito, vínculo e implementación con Privacidad/Legal.
 
 ## Confirmación de correo en registro — 22 de noviembre de 2026
 
