@@ -6,7 +6,7 @@ Base histórica: 13 de septiembre de 2026. Auditoría más reciente: 12 de dicie
 
 La información histórica de abajo no describe el estado actual. En esta auditoría se observó:
 
-- App Store Connect muestra `1.4.1 (40)` en el grupo externo de TestFlight `test clean4jesus`, con estado **Pendiente de revisión**. Hay cinco testers asignados al grupo; la build todavía no está aprobada para pruebas externas. El grupo interno `Team(Expo)` tiene nueve testers.
+- App Store Connect muestra `1.4.1 (40)` en el grupo externo de TestFlight `test clean4jesus`, con estado **Pendiente de revisión**. La tabla de compilaciones registra nueve invitaciones, seis instalaciones, siete sesiones en los últimos siete días y ningún error reportado; la build todavía no está aprobada para pruebas externas. El grupo interno `Team (Expo)` también está asignado.
 - GitHub tiene una corrida iOS exitosa el 30 de noviembre de 2026 desde `codex/ios-limit-save-fix-ios-build-40`, commit `99e6ea2957480b7836493298145f28b84631a994`: [workflow](https://github.com/adminclean4jesus-lang/clean4jesus/actions/runs/46330366485). Esa rama registra `expo.version=1.4.1` y `ios.buildNumber=40`.
 - El checkout coordinador `codex/cloud-backup-2026-12-10` registra `expo.version=1.4.0`, `ios.buildNumber=40` y `android.versionCode=80`. La rama `main` está mucho más atrasada (`1.3.37`, iOS build `27`). Ninguna de estas fuentes se debe compilar como candidata de producción sin reconciliar cambios con la fuente que generó el build 40.
 - **No se ha verificado una versión de App Store enviada a revisión pública ni una versión publicada.** Un build de TestFlight o una revisión de TestFlight no significa aprobación de App Store.
