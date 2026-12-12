@@ -22,6 +22,17 @@ La información histórica de abajo no describe el estado actual. En esta audito
 - No repetir el workflow no interactivo hasta resolver el provisioning del widget desde EAS/Apple Developer con la persona titular. Luego ejecutar build y verificar que el artifact y el paso TestFlight terminan con éxito. Build 41 puede reutilizarse porque no llegó a generarse ni subirse.
 - PR borrador #26 contiene la candidata y permanece sin merge. Android no se modificó.
 
+### Inspección de App Store Connect — 12 de diciembre de 2026
+
+- La versión iOS pública visible es `1.0`, estado **En preparación para el envío**. No tiene compilación asociada; la candidata `1.4.1 (41)` tampoco existe como IPA. No pulsar “Añadir a revisión” hasta asociar una IPA procesada y completar los datos del equipo revisor.
+- La ficha en español México tiene texto promocional, descripción, palabras clave y URLs de soporte/marketing; versión declarada `1.0`. El encabezado de producto muestra `0 de 1 componentes`. La pestaña de vistas previas/capturas aún debe completarse con capturas actuales del binario de producción. Los `assets/landing-app-*.png` son imágenes promocionales antiguas (una muestra explícitamente V1.3.13 y estado de protección parcial), por tanto no sirven como capturas fieles de la app candidata.
+- “Información para el equipo de revisión”: inicio de sesión requerido está activado, pero nombre de usuario, contraseña y contacto están vacíos. Proporcionar una cuenta de demostración funcional y contacto de revisión directamente en App Store Connect; nunca guardar su contraseña en el repo o en este documento. Añadir notas de revisión para Screen Time/Family Controls y pasos para evaluar la app sin un dispositivo o datos personales del titular.
+- Publicación está configurada como automática después de aprobación. Confirmar si esa es la preferencia deliberada antes del envío; no cambiarla durante la preparación.
+- Cumplimiento muestra “Falta información” para evaluación de seguridad y contenido AIGC en China continental. Decidir territorios de distribución y completar solo la declaración que corresponda a la disponibilidad real; no responder por inferencia. DSA tiene el enlace de configuración visible: confirmar/verificar la información del comerciante si aplica a la distribución en la UE.
+- La sección “Accesibilidad de la app” aún ofrece “Comenzar”; es información promocional opcional. Declarar solo prestaciones comprobadas en la versión publicada.
+- Privacidad de la app ya está publicada desde hace cinco meses y declara nombre, fotos/vídeos, correo, ID de usuario y otro contenido generado por usuarios vinculados a identidad. Comparar cada tipo con los SDKs y el comportamiento actual antes de modificarla; no asumir que el rótulo está completo o correcto por aparecer publicado.
+- Estos estados se observaron en App Store Connect el 12 de diciembre de 2026 en modo lectura; no se guardaron cambios ni se inició la revisión pública.
+
 ### Bloqueos para declarar lista una candidata pública
 
 1. La configuración estática de la candidata está separada por plataforma; ejecutar `npm run test:ios:readiness` y revisar la evidencia que lista antes de compilar. Build 41 no se consumió: el workflow falló antes de producir IPA por credenciales no configuradas del `ExpoWidgetsTarget`. Provisionar ese target en EAS/Apple Developer antes de volver a ejecutar.
