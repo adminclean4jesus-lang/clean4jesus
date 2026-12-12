@@ -1,5 +1,15 @@
 # Preparación de App Store y TestFlight
 
+## Estado actual — 12 de diciembre de 2026, 18:46 GMT-5
+
+- La candidata **iOS 1.4.1 (build 41)** se compiló y firmó correctamente desde el commit `56e3a5827c8a4547e863578eba3a0eae62dcaedd` en el intento 2 del workflow [iOS local build #33](https://github.com/adminclean4jesus-lang/clean4jesus/actions/runs/49038055451). runtime: `ios-1.4.1-41`.
+- GitHub generó el artifact `clean4jesus-ios-ipa-v1.4.1-build-41` (27,299,159 bytes) y el paso de carga confirmó: “Your binary has been successfully uploaded to App Store Connect!”. La carga a TestFlight está aceptada por Apple; App Store Connect aún no muestra la build 41 en la lista (última observación: 40 y 39), por lo que **el procesamiento de Apple y su estado de TestFlight siguen pendientes de verificación**.
+- Esto no envió la versión pública a App Review ni a producción. Android sigue independiente en `1.4.0 (versionCode 80)`.
+- No actualizar `productionBuildProcessed` ni marcar la candidata como lista hasta verla procesada en App Store Connect. Después, hacer QA en iPhone con el build 41 real y asociarlo al borrador público 1.4.1.
+- Siguen pendientes para una revisión pública: capturas actuales de iPhone; cuenta demo funcional (la app requiere iniciar sesión); contacto alcanzable para App Review; revisar privacidad frente a tokens/UUID de instalación usados por push, borrado/retención comunitaria y declaraciones legales; verificar Family Controls Distribution de los cinco bundle IDs; completar export compliance y cualquier dato aplicable de DSA. Los requisitos de China aplican solo si se mantiene distribución en China continental. No inventar esos datos.
+- Publicación automática tras aprobación está seleccionada; confirmar intención antes de enviar a App Review. No pulsar “Añadir a revisión” hasta que los campos y revisiones anteriores estén resueltos.
+
+
 Base histórica: 13 de septiembre de 2026. Auditoría más reciente: 12 de diciembre de 2026. Este documento guía a la persona titular; las respuestas legales, de privacidad y clasificación se confirman en App Store Connect.
 
 ## Auditoría de producción — 12 de diciembre de 2026
