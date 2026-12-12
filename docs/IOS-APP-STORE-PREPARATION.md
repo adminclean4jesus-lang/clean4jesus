@@ -1,8 +1,35 @@
 # Preparación de App Store y TestFlight
 
-Actualizado: 13 de septiembre de 2026. Este documento guía a la persona titular; las respuestas legales, de privacidad y clasificación se confirman en App Store Connect.
+Base histórica: 13 de septiembre de 2026. Auditoría más reciente: 12 de diciembre de 2026. Este documento guía a la persona titular; las respuestas legales, de privacidad y clasificación se confirman en App Store Connect.
 
-## Estado verificable
+## Auditoría de producción — 12 de diciembre de 2026
+
+La información histórica de abajo no describe el estado actual. En esta auditoría se observó:
+
+- App Store Connect muestra `1.4.1 (40)` en el grupo externo de TestFlight `test clean4jesus`, con estado **Pendiente de revisión**. Hay cinco testers asignados al grupo; la build todavía no está aprobada para pruebas externas. El grupo interno `Team(Expo)` tiene nueve testers.
+- GitHub tiene una corrida iOS exitosa el 30 de noviembre de 2026 desde `codex/ios-limit-save-fix-ios-build-40`, commit `99e6ea2957480b7836493298145f28b84631a994`: [workflow](https://github.com/adminclean4jesus-lang/clean4jesus/actions/runs/46330366485). Esa rama registra `expo.version=1.4.1` y `ios.buildNumber=40`.
+- El checkout coordinador `codex/cloud-backup-2026-12-10` registra `expo.version=1.4.0`, `ios.buildNumber=40` y `android.versionCode=80`. La rama `main` está mucho más atrasada (`1.3.37`, iOS build `27`). Ninguna de estas fuentes se debe compilar como candidata de producción sin reconciliar cambios con la fuente que generó el build 40.
+- **No se ha verificado una versión de App Store enviada a revisión pública ni una versión publicada.** Un build de TestFlight o una revisión de TestFlight no significa aprobación de App Store.
+- En esta auditoría faltaba `config/ios-release-readiness.json` y el comando `test:ios:readiness`; se restauraron como manifiesto de candidata y verificador de configuración estática. El manifiesto separa los controles técnicos locales de las aprobaciones y pruebas manuales; no certifica por sí solo el lanzamiento.
+- Se reportó en iPhone `InvalidArgsNumberException: Received 2 arguments, but 1 was expected`. El código JS, sus tipos y Swift aceptan ahora los dos argumentos; el usuario también reportó el fallo con un build anterior. La causa no queda probada. Se fija un runtime exclusivo para iOS y una IPA nueva para evitar que ese JS nativo se actualice sobre un binario con contrato anterior; aún hay que verificar guardar límites en dispositivo.
+- Se integraron selectivamente cambios iOS del historial probado: límites de 15 minutos a 4 horas, bloqueos inmediatos consistentes y ajuste de teclado para el campo de persona de confianza. El teclado se habilita solo en esa pantalla iOS.
+- La candidata local queda separada como iOS `1.4.1 (41)`, runtime `ios-1.4.1-41`, perfil/canal EAS `ios-production`. Android permanece `1.4.0 (versionCode 80)` y en `closed-beta`. No se ha compilado ni cargado todavía la candidata iOS.
+
+### Bloqueos para declarar lista una candidata pública
+
+1. La configuración estática de la candidata está separada por plataforma; ejecutar `npm run test:ios:readiness` y revisar la evidencia que lista antes de compilar. El siguiente build iOS queda numerado 41; confirmar que App Store Connect aún no lo haya consumido antes de iniciar el workflow.
+2. Cerrar la revisión pendiente de TestFlight y ejecutar la matriz en un iPhone con el binario realmente procesado; registrar resultados para Family Controls, selección, límites, PIN, escudo, reporte de uso, revocación, autenticación, Comunidad, navegación, idioma, offline y correo.
+3. Verificar en App Store Connect la ficha pública completa: nombre, descripción, palabras clave, categoría, URL de soporte, URL de privacidad, capturas actuales, clasificación por edad, declaración de privacidad, export compliance y notas/instrucciones de revisión con una cuenta demo funcional si se requiere inicio de sesión.
+4. Verificar que eliminación de cuenta funciona dentro de la app y cubre datos asociados conforme al flujo de borrado; revisar las declaraciones de privacidad frente a telemetría, autenticación, comunidad, notificaciones y datos locales de Screen Time.
+5. Verificar autorización y distribución de Family Controls para release junto con los entitlements, App Group, extensiones y perfiles incluidos en el archivo firmado. No inferir aprobación por tener esos valores en `app.json`.
+6. La candidata ahora tiene perfil/canal OTA propio `ios-production`, mientras el canal predeterminado/Android sigue en `closed-beta`. Confirmar en el build procesado y antes de publicar cualquier OTA que App Store y TestFlight reciben únicamente updates de su runtime/canal correspondiente.
+7. Generar y firmar una nueva IPA de App Store desde la fuente iOS aprobada. Confirmar el build procesado en App Store Connect, asociarlo a una versión pública, completar “Add for Review” y “Submit for Review”; la publicación solo se confirma cuando Apple aprueba y el estado público lo demuestra.
+
+La corrida iOS de GitHub en este repo sube automáticamente la IPA resultante a TestFlight. No se debe despachar ese workflow hasta que el titular autorice la carga a TestFlight y existan credenciales/secrets válidos. La carga a TestFlight no equivale al envío público a revisión de App Store.
+
+La documentación y los archivos locales no pueden confirmar las respuestas legales ni el estado final de los contratos, la cuenta, la ficha o la revisión de Apple. Confirmar esos datos en App Store Connect antes del envío. Apple exige metadatos completos, un build seleccionado e información suficiente para revisar; el estado `Ready for Review` aún requiere enviar la solicitud: [Submit an app](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app). Las apps con creación de cuenta deben permitir iniciar la eliminación de cuenta dentro de la app: [Account deletion](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/).
+
+## Estado histórico al 13 de septiembre (no usar como estado actual)
 
 - `1.3.35 (25)` es la última IPA que el historial registra como enviada a App Store Connect. Procesamiento final, disponibilidad en TestFlight y testers no verificados en esta sesión.
 - `1.3.36 (26)` es solo una candidata de fuente. No afirmar que está en TestFlight hasta obtener artifact firmado, subida y prueba en iPhone.

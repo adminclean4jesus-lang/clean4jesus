@@ -1,5 +1,17 @@
 # Directivas Clean4Jesus
 
+## Preparación de producción iOS — 12 de diciembre de 2026
+
+- Mantener una fuente de release iOS separada de Android. Nunca copiar `android.versionCode` ni su versión para “resolver” el número de build iOS; confirmar `expo.version`, `ios.buildNumber`, commit y corrida GitHub contra App Store Connect antes de compilar.
+- Estado observado: App Store Connect muestra TestFlight `1.4.1 (40)` pendiente de revisión externa. La corrida iOS exitosa asociada es el commit `99e6ea2957480b7836493298145f28b84631a994` en `codex/ios-limit-save-fix-ios-build-40`. El checkout de respaldo del 10 de diciembre tiene `1.4.0 (40)` e Android `versionCode 80`, y `main` aún está en `1.3.37`; no compilar ninguno como release público hasta reconciliar la fuente iOS.
+- TestFlight no equivale a publicación de App Store. Registrar como público únicamente un estado visible de App Store Connect que demuestre aprobación y distribución pública.
+- Mantener `config/ios-release-readiness.json` y `npm run test:ios:readiness` como preflight iOS. Sus gates externos permanecen falsos hasta evidencia verificable de App Store Connect o dispositivo; el preflight estático no debe declarar por sí solo una release lista.
+- Antes de un envío público, verificar en App Store Connect la ficha, privacidad, clasificación, export compliance, soporte, capturas, cuenta de revisión si aplica, eliminación de cuenta, autorización de Family Controls, extensiones/perfiles firmados y canal OTA público. No inferir cumplimiento ni aceptación de Apple a partir de configuración local.
+- En esta auditoría se confirmó en documentación oficial de Expo SDK 56 que la compilación de release es necesaria para comprobar capacidades nativas y que la configuración de notificaciones/APNs forma parte del firmado iOS. Este repo declara Expo SDK 57; las futuras instrucciones de código deben consultar la documentación versionada correspondiente a la versión real del paquete, manteniendo además el requisito de AGENTS.md para SDK 56 hasta corregirlo.
+- El iPhone mostró al guardar límites `InvalidArgsNumberException: Received 2 arguments, but 1 was expected`. La interfaz JS y el binario nativo pueden quedar desalineados por OTA; revisar runtime/channel y reproducir en una IPA nueva antes de producción. No declarar validada la protección de límites hasta que guardar, reducir y aumentar con PIN funcione en hardware real.
+- Candidata local de producción iOS: `1.4.1 (41)`, runtime `ios-1.4.1-41`, perfil/canal `ios-production`; Android conserva `1.4.0 (80)` y el canal `closed-beta`. `app.config.js` debe mantener también la exclusión de `@bacons/apple-targets` cuando `CLEAN4JESUS_PLATFORM=android`. El workflow macOS compila y sube automáticamente a TestFlight; no despacharlo como si fuera una compilación local inocua.
+- El preflight `npm run test:ios:readiness` confirma configuración estática y enumera gates manuales sin marcarlos cumplidos. El build, Family Controls Distribution, privacidad/metadatos, cuenta de revisión, eliminación, QA en iPhone y revisión pública requieren evidencia externa real.
+
 ## Confirmación de correo en registro — 22 de noviembre de 2026
 
 - La pantalla de reenvío debe mostrar el error de autenticación categorizado (límite de frecuencia, proveedor de correo o red). No afirmar que el usuario debe revisar su conexión si el error no confirma una falla de red.

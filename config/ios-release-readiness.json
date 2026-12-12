@@ -1,0 +1,21 @@
+{
+  "candidate": {
+    "version": "1.4.1",
+    "buildNumber": "41",
+    "runtimeVersion": "ios-1.4.1-41",
+    "bundleIdentifier": "com.clean4jesus.app",
+    "easProfile": "ios-production",
+    "easChannel": "ios-production"
+  },
+  "manualGates": {
+    "testFlightReviewApproved": false,
+    "deviceQaPassed": false,
+    "familyControlsDistributionApproved": false,
+    "appStoreMetadataAndPrivacyVerified": false,
+    "accountDeletionVerified": false,
+    "reviewInstructionsAndDemoAccountReady": false,
+    "exportComplianceAnswered": false,
+    "productionBuildProcessed": false,
+    "appStoreReviewApproved": false
+  }
+}
