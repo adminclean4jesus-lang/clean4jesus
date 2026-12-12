@@ -5,6 +5,11 @@ Total output lines: 801
 
 ## Preparación de producción iOS — 12 de diciembre de 2026
 
+### Actualización verificada del build iOS 41 — 12 de diciembre de 2026, 18:46 GMT-5
+
+La build candidata iOS 1.4.1 (41), commit `56e3a5827c8a4547e863578eba3a0eae62dcaedd`, terminó con éxito en GitHub Actions #33, intento 2. Se creó el artifact `clean4jesus-ios-ipa-v1.4.1-build-41` (27,299,159 bytes) y el log confirma que Apple recibió la IPA para App Store Connect/TestFlight. Falta que Apple termine de procesarla y aparezca en TestFlight; no marcar `productionBuildProcessed` hasta comprobarlo ahí. Android conserva su versión separada 1.4.0 (80). La build no se envió a la revisión pública. Ver [preparación App Store](IOS-APP-STORE-PREPARATION.md) para los bloqueos verificados.
+
+
 - Mantener una fuente de release iOS separada de Android. Nunca copiar `android.versionCode` ni su versión para “resolver” el número de build iOS; confirmar `expo.version`, `ios.buildNumber`, commit y corrida GitHub contra App Store Connect antes de compilar.
 - Estado observado: App Store Connect muestra TestFlight `1.4.1 (40)` pendiente de revisión externa. La corrida iOS exitosa asociada es el commit `99e6ea2957480b7836493298145f28b84631a994` en `codex/ios-limit-save-fix-ios-build-40`. El checkout de respaldo del 10 de diciembre tiene `1.4.0 (40)` e Android `versionCode 80`, y `main` aún está en `1.3.37`; no compilar ninguno como release público hasta reconciliar la fuente iOS.
 - TestFlight no equivale a publicación de App Store. Registrar como público únicamente un estado visible de App Store Connect que demuestre aprobación y distribución pública.
