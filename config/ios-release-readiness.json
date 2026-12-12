@@ -13,7 +13,7 @@
       "target": "Main app"
     },
     {
-      "bundleIdentifier": "com.clean4jesus.app.DeviceActivityMonitor",
+      "bundleIdentifier": "com.clean4jesus.app.device-activity-monitor",
       "target": "DeviceActivityMonitorExtension"
     },
     {
@@ -21,11 +21,11 @@
       "target": "DeviceActivityReportExtension"
     },
     {
-      "bundleIdentifier": "com.clean4jesus.app.ShieldAction",
+      "bundleIdentifier": "com.clean4jesus.app.shield-action",
       "target": "ShieldActionExtension"
     },
     {
-      "bundleIdentifier": "com.clean4jesus.app.ShieldConfiguration",
+      "bundleIdentifier": "com.clean4jesus.app.shield-config",
       "target": "ShieldConfigurationExtension"
     }
   ],
@@ -41,3 +41,4 @@
     "appStoreReviewApproved": false
   }
 }
+
