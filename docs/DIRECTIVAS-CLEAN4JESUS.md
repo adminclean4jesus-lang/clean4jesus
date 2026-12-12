@@ -15,6 +15,7 @@
 - Inspeccionar el estado de la versión pública y TestFlight por separado: App Store Connect puede mostrar una versión `1.0` aún “En preparación” aunque TestFlight ya contenga una versión 1.4.x. Antes de enviar, asociar una IPA procesada y completar ficha, capturas actuales y credenciales de demostración directamente en App Store Connect. Las imágenes promocionales/versionadas viejas del sitio no son capturas verificables de la build actual.
 - No completar por inferencia los formularios de distribución regional. La evaluación de seguridad/AIGC de China continental y los datos del comerciante para DSA dependen de los territorios seleccionados y la situación real del titular; confirmar antes de responder. La información de accesibilidad de App Store es opcional y solo se declara si está verificada en el binario.
 - Las páginas legales públicas son compartidas por plataformas, pero las capacidades difieren: los términos actuales describen VPN/Accesibilidad de Android y omiten Screen Time/Family Controls de iOS. Preparar el texto iOS con Producto/Legal y aprobarlo antes de desplegar cambios; no presentar términos Android como descripción completa del producto iOS.
+- Al editar App Store Connect, alinear el campo de versión del borrador con la versión iOS candidata y verificar el guardado en la propia página. Este cambio de metadatos no implica que exista IPA, que haya un build asociado ni que la app se haya enviado a revisión; mantener cada estado independiente.
 
 ## Confirmación de correo en registro — 22 de noviembre de 2026
 
