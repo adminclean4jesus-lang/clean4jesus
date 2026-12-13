@@ -32,12 +32,12 @@
   "manualGates": {
     "testFlightReviewApproved": false,
     "deviceQaPassed": false,
-    "familyControlsDistributionApproved": false,
+    "familyControlsDistributionApproved": true,
     "appStoreMetadataAndPrivacyVerified": false,
     "accountDeletionVerified": false,
     "reviewInstructionsAndDemoAccountReady": false,
     "exportComplianceAnswered": false,
-    "productionBuildProcessed": false,
+    "productionBuildProcessed": true,
     "appStoreReviewApproved": false
   }
 }
