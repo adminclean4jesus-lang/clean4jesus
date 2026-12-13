@@ -235,4 +235,11 @@ La build candidata iOS 1.4.1 (41), commit `56e3a5827c8a4547e863578eba3a0eae62dca
 - Mantener fuera del repositorio `.codex-attachments/`, los fotogramas `.codex-video-*.png` y todos los resultados `**/build/`; son datos de sesión o cachés de compilación, no fuente compartible. Los binarios de tienda y las claves de firma se conservan en su almacenamiento de artefactos/credenciales, no como cambios de código.
 - Android `versionCode` e iOS `buildNumber` son contadores independientes. Al sincronizar código compartido, verificar cada valor por plataforma y no inferir que un commit o build local haya sido enviado a una tienda.
 
+## Preparación iOS para App Store — 12 de diciembre de 2026
+
+- Una build “disponible” en TestFlight no significa que la versión pública de App Store esté enviada, aprobada o publicada. Verificar por separado TestFlight, borrador público, envío a revisión, aprobación y liberación manual.
+- Antes de marcar iOS listo para producción, verificar en App Store Connect los recursos obligatorios reales, la cuenta demo y contacto de revisión, la privacidad declarada, export compliance y las plataformas/territorios habilitados. No completar declaraciones legales o regionales por inferencia.
+- Confirmar disponibilidad territorial en el selector de países antes de asumir el alcance de avisos de cumplimiento. En la auditoría del 12 de diciembre de 2026 estaban seleccionados los 175 territorios, incluida China continental; también estaban activadas las opciones para Mac con Apple silicon y Apple Vision Pro.
+- La build iOS candidata 1.4.1 (41) pasa sus verificaciones estáticas, pero eso no sustituye QA en dispositivo, capturas actuales ni el envío/revisión de App Store. Mantener la publicación manual hasta que el titular decida liberarla después de aprobación.
+
 

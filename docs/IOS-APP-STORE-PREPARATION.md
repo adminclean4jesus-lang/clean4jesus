@@ -18,7 +18,9 @@ Revisión visual de la ficha pública 1.4.1 y privacidad:
 - La localización `Español (México)` tiene **0 de 10 capturas iPhone** y 0 de 3 vistas previas. Apple pide capturas que representen la app en uso; no reutilizar composiciones de marketing, pantallas Android ni assets viejos como capturas del binario actual.
 - La ficha marca inicio de sesión obligatorio. Los campos de nombre de usuario, contraseña y contacto de App Review siguen vacíos. Las notas dicen que se deben completar antes del envío; se necesita una cuenta demo funcional y un contacto operativo.
 - La declaración de privacidad publicada enumera cinco tipos: nombre, fotos o vídeos, correo, ID de usuario y otro contenido de usuario, todos vinculados a la identidad y usados para funcionalidad. En el código hay además registro de tokens push y un UUID persistente de instalación; reconciliar la declaración con esos flujos y el consentimiento analítico antes de confirmar la privacidad.
-- App Store Connect muestra requisitos de evaluación de seguridad y declaración AIGC **para la distribución en China continental**. No responderlos ni cambiar disponibilidad territorial sin confirmar si China está seleccionada y sin los datos reales requeridos.
+- La disponibilidad está en «Todos los países o regiones»: Apple indica que ofrece la app en los 175 países/regiones, por lo que China continental está incluida. Sus requisitos de evaluación de seguridad y declaración AIGC aparecen como **Falta información**. Para distribuir allí hay que aportar documentación/datos reales; si no se van a aportar, el titular debe retirar China de la disponibilidad antes del lanzamiento.
+- En «Reglamento de Servicios Digitales» App Store Connect ofrece «Configurar» la información de la cuenta. Confirmar estado del comerciante y verificación para la UE con los datos reales del titular; este panel no aportó evidencia de que ya esté completado.
+- La distribución para Mac con Apple silicon y Apple Vision Pro aparece activada. App Store Connect aún muestra la compatibilidad Mac sin verificar. Probar esos destinos o desactivarlos antes de publicar si el producto se ofrecerá solo en iPhone/iPad.
 - El botón «Añadir a revisión» aparece en la página, pero eso no demuestra que la ficha esté completa ni que sea correcto enviarla. No iniciar la revisión pública hasta cerrar los bloqueos previos y recibir autorización de envío.
 
 ### Bloqueos antes del envío público
@@ -27,7 +29,9 @@ Revisión visual de la ficha pública 1.4.1 y privacidad:
 2. Capturas actuales de iPhone tomadas de la build 41 y cargadas a la localización pública.
 3. Cuenta demo reutilizable y contacto de revisión completos directamente en App Store Connect.
 4. Revisión y alineación de privacidad (incluidos push/ID de instalación), términos iOS y eliminación/retención; no contestar formularios legales por inferencia.
-5. Export compliance contestado con la clasificación técnica confirmada; resolver los avisos regionales que apliquen a territorios realmente habilitados.
+5. Export compliance contestado con la clasificación técnica confirmada.
+6. Decidir y cerrar los requisitos territoriales: China continental sigue incluida entre 175 regiones y pide evaluación de seguridad/AIGC; verificar DSA para la UE.
+7. Probar Mac con Apple silicon/Vision Pro o quitar esas disponibilidades antes del lanzamiento.
 
 La build 40 pendiente de revisión en el grupo externo TestFlight es una cola de beta separada; no es por sí misma requisito para enviar la ficha pública. La aprobación de App Store ocurre **después** de enviar la versión; es un estado posterior, no un requisito previo de preparación. Tras la aprobación, la versión queda en publicación manual y el titular debe liberarla.
 
