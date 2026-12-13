@@ -7,7 +7,16 @@ Total output lines: 801
 
 ### Actualización verificada del build iOS 41 — 12 de diciembre de 2026, 18:46 GMT-5
 
-La build candidata iOS 1.4.1 (41), commit `56e3a5827c8a4547e863578eba3a0eae62dcaedd`, terminó con éxito en GitHub Actions #33, intento 2. Se creó el artifact `clean4jesus-ios-ipa-v1.4.1-build-41` (27,299,159 bytes) y el log confirma que Apple recibió la IPA para App Store Connect/TestFlight. Falta que Apple termine de procesarla y aparezca en TestFlight; no marcar `productionBuildProcessed` hasta comprobarlo ahí. Android conserva su versión separada 1.4.0 (80). La build no se envió a la revisión pública. Ver [preparación App Store](IOS-APP-STORE-PREPARATION.md) para los bloqueos verificados.
+La build candidata iOS 1.4.1 (41), commit `56e3a5827c8a4547e863578eba3a0eae62dcaedd`, terminó con éxito en GitHub Actions #33, intento 2. A las 18:46 GMT-5 el procesamiento de Apple aún estaba pendiente; la reauditoría posterior de las 19:30 GMT-5 confirmó que ya está procesada y **Lista para enviar** en TestFlight, asignada al borrador público 1.4.1, sin envío a revisión pública. Android conserva su versión separada 1.4.0 (80). Ver [preparación App Store](IOS-APP-STORE-PREPARATION.md) para el estado y los bloqueos verificados.
+
+### Reauditoría de preparación pública — 12 de diciembre de 2026, 19:30 GMT-5
+
+- App Store Connect confirma que `1.4.1 (41)` sigue en borrador público, con la build asociada y publicación manual. La revisión pública no ha comenzado; la presencia del botón «Añadir a revisión» no certifica que falten cero requisitos.
+- La ficha `Español (México)` muestra 0/10 capturas iPhone y 0/3 vistas previas. No usar imágenes promocionales antiguas ni capturas Android como representación del binario iOS actual. Las capturas deben obtenerse de `1.4.1 (41)` en iPhone.
+- La ficha pide inicio de sesión y los campos de cuenta demo y contacto de App Review están vacíos. Completar los datos reales directamente en App Store Connect; no guardar contraseñas en Git, informes o chats.
+- La declaración publicada incluye cinco tipos de datos; el código también registra tokens push y un UUID persistente de instalación. Resolver la correspondencia exacta con privacidad/legal antes de volver a confirmar o modificar App Privacy.
+- La build 40 pendiente en TestFlight externo es una revisión beta separada; no es requisito previo para enviar la versión pública. La aprobación de App Store es posterior al envío, y el release manual exige una acción del titular después de aprobarse.
+- La reauditoría está documentada en `docs/IOS-APP-STORE-PREPARATION.md`. No marcar producción lista hasta cerrar QA real de la build 41, capturas, cuenta/contacto, privacidad/retención y export compliance; requisitos de China dependen de territorios efectivamente habilitados.
 
 
 - Mantener una fuente de release iOS separada de Android. Nunca copiar `android.versionCode` ni su versión para “resolver” el número de build iOS; confirmar `expo.version`, `ios.buildNumber`, commit y corrida GitHub contra App Store Connect antes de compilar.

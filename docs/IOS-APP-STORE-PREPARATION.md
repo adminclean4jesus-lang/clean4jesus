@@ -10,6 +10,27 @@
 - En Apple Developer se verificó **Family Controls (Distribution)** activo en los cinco App IDs efectivos; el gate correspondiente está completo. `npm run test:ios:readiness` pasa 14/14 checks estáticos.
 - Continúan pendientes las pruebas de la build 41 en un iPhone; la revisión de la declaración de privacidad (push token e identificador de instalación), eliminación/retención comunitaria y términos iOS; responder export compliance con la información técnica verificada; y la cuenta/contacto para App Review. El formulario de China depende de la disponibilidad regional real. No inventar estos datos.
 
+## Reauditoría en App Store Connect — 12 de diciembre de 2026, 19:30 GMT-5
+
+Revisión visual de la ficha pública 1.4.1 y privacidad:
+
+- El estado sigue **En preparación para el envío**. La build `41 (1.4.1)` está asociada, el borrador está guardado y la publicación manual está seleccionada. No se envió a revisión pública ni está publicada.
+- La localización `Español (México)` tiene **0 de 10 capturas iPhone** y 0 de 3 vistas previas. Apple pide capturas que representen la app en uso; no reutilizar composiciones de marketing, pantallas Android ni assets viejos como capturas del binario actual.
+- La ficha marca inicio de sesión obligatorio. Los campos de nombre de usuario, contraseña y contacto de App Review siguen vacíos. Las notas dicen que se deben completar antes del envío; se necesita una cuenta demo funcional y un contacto operativo.
+- La declaración de privacidad publicada enumera cinco tipos: nombre, fotos o vídeos, correo, ID de usuario y otro contenido de usuario, todos vinculados a la identidad y usados para funcionalidad. En el código hay además registro de tokens push y un UUID persistente de instalación; reconciliar la declaración con esos flujos y el consentimiento analítico antes de confirmar la privacidad.
+- App Store Connect muestra requisitos de evaluación de seguridad y declaración AIGC **para la distribución en China continental**. No responderlos ni cambiar disponibilidad territorial sin confirmar si China está seleccionada y sin los datos reales requeridos.
+- El botón «Añadir a revisión» aparece en la página, pero eso no demuestra que la ficha esté completa ni que sea correcto enviarla. No iniciar la revisión pública hasta cerrar los bloqueos previos y recibir autorización de envío.
+
+### Bloqueos antes del envío público
+
+1. QA funcional de la build 41 en iPhone real, incluida edición/guardado de límites, PIN, Family Controls, NU/Nequi, autenticación, eliminación y regresiones de Palabra/Comunidad.
+2. Capturas actuales de iPhone tomadas de la build 41 y cargadas a la localización pública.
+3. Cuenta demo reutilizable y contacto de revisión completos directamente en App Store Connect.
+4. Revisión y alineación de privacidad (incluidos push/ID de instalación), términos iOS y eliminación/retención; no contestar formularios legales por inferencia.
+5. Export compliance contestado con la clasificación técnica confirmada; resolver los avisos regionales que apliquen a territorios realmente habilitados.
+
+La build 40 pendiente de revisión en el grupo externo TestFlight es una cola de beta separada; no es por sí misma requisito para enviar la ficha pública. La aprobación de App Store ocurre **después** de enviar la versión; es un estado posterior, no un requisito previo de preparación. Tras la aprobación, la versión queda en publicación manual y el titular debe liberarla.
+
 
 Base histórica: 13 de septiembre de 2026. Auditoría más reciente: 12 de diciembre de 2026. Este documento guía a la persona titular; las respuestas legales, de privacidad y clasificación se confirman en App Store Connect.
 
@@ -65,7 +86,7 @@ La información histórica de abajo no describe el estado actual. En esta audito
 ### Bloqueos para declarar lista una candidata pública
 
 1. **Completado:** Apple procesó `1.4.1 (41)`, la muestra en TestFlight y quedó asociada al borrador público `1.4.1`.
-2. Cerrar la revisión pendiente de TestFlight y ejecutar la matriz en un iPhone con el binario realmente procesado; registrar resultados para Family Controls, selección, límites, PIN, escudo, reporte de uso, revocación, autenticación, Comunidad, navegación, idioma, offline y correo.
+2. Ejecutar la matriz en un iPhone con el binario realmente procesado; registrar resultados para Family Controls, selección, límites, PIN, escudo, reporte de uso, revocación, autenticación, Comunidad, navegación, idioma, offline y correo. La aprobación de la build 40 en TestFlight externo es seguimiento beta separado y no bloquea por sí sola la revisión pública.
 3. Verificar en App Store Connect la ficha pública completa: nombre, descripción, palabras clave, categoría, URL de soporte, URL de privacidad, capturas actuales, clasificación por edad, declaración de privacidad, export compliance y notas/instrucciones de revisión con una cuenta demo funcional si se requiere inicio de sesión.
 4. Verificar que eliminación de cuenta funciona dentro de la app y cubre datos asociados conforme al flujo de borrado; revisar las declaraciones de privacidad frente a telemetría, autenticación, comunidad, notificaciones y datos locales de Screen Time.
 5. Verificar autorización y distribución de Family Controls para release junto con los entitlements, App Group, extensiones y perfiles incluidos en el archivo firmado. No inferir aprobación por tener esos valores en `app.json`.
