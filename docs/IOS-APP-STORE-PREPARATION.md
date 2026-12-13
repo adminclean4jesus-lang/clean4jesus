@@ -2,12 +2,13 @@
 
 ## Estado actual — 12 de diciembre de 2026, 18:46 GMT-5
 
-- La candidata **iOS 1.4.1 (build 41)** se compiló y firmó correctamente desde el commit `56e3a5827c8a4547e863578eba3a0eae62dcaedd` en el intento 2 del workflow [iOS local build #33](https://github.com/adminclean4jesus-lang/clean4jesus/actions/runs/49038055451). runtime: `ios-1.4.1-41`.
-- GitHub generó el artifact `clean4jesus-ios-ipa-v1.4.1-build-41` (27,299,159 bytes) y el paso de carga confirmó: “Your binary has been successfully uploaded to App Store Connect!”. La carga a TestFlight está aceptada por Apple; App Store Connect aún no muestra la build 41 en la lista (última observación: 40 y 39), por lo que **el procesamiento de Apple y su estado de TestFlight siguen pendientes de verificación**.
-- Esto no envió la versión pública a App Review ni a producción. Android sigue independiente en `1.4.0 (versionCode 80)`.
-- No actualizar `productionBuildProcessed` ni marcar la candidata como lista hasta verla procesada en App Store Connect. Después, hacer QA en iPhone con el build 41 real y asociarlo al borrador público 1.4.1.
-- Siguen pendientes para una revisión pública: capturas actuales de iPhone; cuenta demo funcional (la app requiere iniciar sesión); contacto alcanzable para App Review; revisar privacidad frente a tokens/UUID de instalación usados por push, borrado/retención comunitaria y declaraciones legales; verificar Family Controls Distribution de los cinco bundle IDs; completar export compliance y cualquier dato aplicable de DSA. Los requisitos de China aplican solo si se mantiene distribución en China continental. No inventar esos datos.
-- Publicación automática tras aprobación está seleccionada; confirmar intención antes de enviar a App Review. No pulsar “Añadir a revisión” hasta que los campos y revisiones anteriores estén resueltos.
+- La candidata **iOS 1.4.1 (build 41)** se compiló y firmó desde el commit `56e3a5827c8a4547e863578eba3a0eae62dcaedd` en el workflow [iOS local build #33](https://github.com/adminclean4jesus-lang/clean4jesus/actions/runs/49038055451). Runtime: `ios-1.4.1-41`; Android sigue en `1.4.0 (versionCode 80)`.
+- App Store Connect muestra la build 41 procesada y **Lista para enviar** en el grupo interno `Team (Expo)`, con 9 invitaciones y 0 instalaciones/sesiones. La build 40 permanece **Pendiente de revisión** en el grupo externo `test clean4jesus`.
+- La build 41 está asociada al borrador público iOS `1.4.1`, estado **En preparación para el envío**. Publicación manual está seleccionada; no se ha pulsado “Añadir a revisión” y la app no está publicada.
+- En la ficha de español (México) hay **0 de 10 capturas iPhone**. El encabezado creativo es opcional y está vacío (0/1). Texto promocional, descripción, palabras clave, URLs y notas de revisión están guardados.
+- El inicio de sesión requerido está activado, pero faltan la cuenta de demostración y los datos de contacto de App Review. No introducir credenciales ficticias.
+- En Apple Developer se verificó **Family Controls (Distribution)** activo en los cinco App IDs efectivos; el gate correspondiente está completo. `npm run test:ios:readiness` pasa 14/14 checks estáticos.
+- Continúan pendientes las pruebas de la build 41 en un iPhone; la revisión de la declaración de privacidad (push token e identificador de instalación), eliminación/retención comunitaria y términos iOS; responder export compliance con la información técnica verificada; y la cuenta/contacto para App Review. El formulario de China depende de la disponibilidad regional real. No inventar estos datos.
 
 
 Base histórica: 13 de septiembre de 2026. Auditoría más reciente: 12 de diciembre de 2026. Este documento guía a la persona titular; las respuestas legales, de privacidad y clasificación se confirman en App Store Connect.
