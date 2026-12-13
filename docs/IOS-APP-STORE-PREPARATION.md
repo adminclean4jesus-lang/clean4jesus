@@ -35,6 +35,17 @@ Revisión visual de la ficha pública 1.4.1 y privacidad:
 
 La build 40 pendiente de revisión en el grupo externo TestFlight es una cola de beta separada; no es por sí misma requisito para enviar la ficha pública. La aprobación de App Store ocurre **después** de enviar la versión; es un estado posterior, no un requisito previo de preparación. Tras la aprobación, la versión queda en publicación manual y el titular debe liberarla.
 
+## Revalidación del build y de la ficha — 12/13 de diciembre de 2026
+
+- GitHub Actions run [49038055451](https://github.com/adminclean4jesus-lang/clean4jesus/actions/runs/49038055451), intento 2, terminó correctamente. Los pasos «Build signed App Store iOS IPA locally», «Upload IPA artifact» y «Upload IPA to TestFlight» aparecen exitosos. Artefacto `clean4jesus-ios-ipa-v1.4.1-build-41`, 27,299,159 bytes, SHA-256 `90e7b6587b05da40729b3639e2563f29a76e69765c08b55e409cbc2bdafab50c`, con expiración 12 de marzo de 2027. Esto acredita la compilación, firma y carga de la IPA, no su disponibilidad para testers ni envío público.
+- La página de App Store Connect para el grupo externo `test clean4jesus` aún muestra solo `1.4.1 (40)`, estado **Pendiente de revisión**, 7 sesiones y ningún error reportado; no muestra la build 41. No afirmar que 41 está disponible para testers hasta que aparezca en el grupo y Apple complete el procesamiento/revisión correspondiente.
+- La página pública sigue en **En preparación para el envío**, tiene asociada la build `41 (1.4.1)` y conserva publicación manual. No se ha iniciado «Añadir a revisión».
+- Persisten los bloqueos de ficha observados: 0/10 capturas de iPhone; inicio de sesión obligatorio con usuario/contraseña demo y contacto de revisión vacíos. La información para revisión guardada explica los flujos de iOS, pero no reemplaza una cuenta funcional ni el contacto.
+- Las decisiones de disponibilidad previamente aplicadas se conservan: 174 regiones con China continental excluida, sin adhesión automática a futuras regiones; solo iPhone/iPad. Los avisos de China que aún aparecen en la página de versión no prueban que China siga seleccionada; revisar la disponibilidad real antes del envío.
+- El formulario de Cumplimiento no cargó contenido en la sesión de revalidación; por ello export compliance no queda verificado. Confirmar en el panel que la respuesta está guardada y corresponde al binario, no inferirla de `ITSAppUsesNonExemptEncryption:false`.
+- Sigue sin resolverse la divergencia entre la política pública v1.1 y el borrador v1.2 del repo, la cobertura declarada en App Privacy frente al UUID persistente/tokens push, la retención y borrado de datos comunitarios y la declaración DSA del titular. Requieren confirmación/decisión del titular y revisión de Privacidad/Legal; no marcar como cerrados por la mera existencia de documentos locales.
+- El error de edición de límites reportado (`InvalidArgsNumberException`, dos argumentos recibidos y uno esperado) no se reproduce ni queda explicado por el código fuente actual, cuya declaración JS/Swift conserva ambos argumentos. No retirar el argumento de autorización como workaround: probar explícitamente el guardado y el PIN en una instalación confirmada de la build 41 antes de aprobar producción.
+
 ## Auditoría técnica adicional — 12 de diciembre de 2026, 19:53 GMT-5
 
 - El checkout actual no contiene un SDK de Firebase Analytics ni instrumentación de eventos de producto (`package.json`, `src/`, `app/`). La auditoría de privacidad para esta build no debe declarar eventos de analytics basándose en un plan futuro.
