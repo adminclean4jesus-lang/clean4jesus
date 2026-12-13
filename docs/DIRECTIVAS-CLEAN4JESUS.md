@@ -249,5 +249,7 @@ La build candidata iOS 1.4.1 (41), commit `56e3a5827c8a4547e863578eba3a0eae62dca
 - En la revalidación del 13 de diciembre, GitHub Actions confirmó los pasos de build firmado y carga a TestFlight para la IPA 1.4.1 (41), pero el grupo externo todavía mostraba solo 1.4.1 (40). Diferenciar “IPA cargada en App Store Connect” de “build procesada, aprobada y asignada al grupo externo”; usar el estado visible del grupo antes de decir que los testers ya la tienen.
 - El workflow sube automáticamente la IPA a TestFlight; no confundir ese paso con “Añadir a revisión” para distribución pública. La página de la versión puede tener el build 41 asociado y seguir “En preparación para el envío”.
 - Una discrepancia runtime como `InvalidArgsNumberException` requiere verificar la build instalada y reproducir el flujo. No reducir argumentos de PIN ni relajar la regla de aumentar límites sin determinar la causa, porque podría cambiar la autorización funcional.
+- No reutilizar como capturas de App Store recursos web/landing de versiones antiguas ni contenido comunitario de muestra; verificar la versión que muestran y capturar la build candidata real en iPhone.
+- Si App Store Connect no carga una vista con datos completos, no asumir que la declaración está contestada ni cambiarla por inferencia. Para datos de acceso, la cuenta demo y su contraseña se introducen directamente en la sección de revisión; no solicitar que se envíen por chat.
 
 
