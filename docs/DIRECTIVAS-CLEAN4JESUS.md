@@ -3,6 +3,12 @@ Total output lines: 801
 
 # Directivas Clean4Jesus
 
+## Compatibilidad de iPad para el release iOS — 12 de diciembre de 2026
+
+- El titular seleccionó distribución en iPhone y iPad, excluyendo Mac con Apple silicon y Apple Vision Pro. Verificar `ios.supportsTablet` contra esa decisión antes de generar IPA; en la candidata 1.4.2 (42) se habilita iPad. Es un cambio nativo/de ficha, no se puede entregar por OTA.
+- Android conserva `1.4.0 (80)` y su canal `closed-beta`; los cambios de versión iOS deben quedarse bajo `ios.version`, `ios.buildNumber`, `ios.runtimeVersion` y `config/ios-release-readiness.json`.
+- Habilitar iPad exige probar la app en iPad real antes de cerrar QA y enviar a revisión; incluir capturas para iPad si App Store Connect las requiere para la familia distribuida.
+
 ## Preparación de producción iOS — 12 de diciembre de 2026
 
 ### Actualización verificada del build iOS 41 — 12 de diciembre de 2026, 18:46 GMT-5

@@ -1,5 +1,12 @@
 # Preparación de App Store y TestFlight
 
+## Nueva candidata de iOS — 12 de diciembre de 2026
+
+- Para cumplir el alcance escogido por el titular (iPhone y iPad; China continental, Mac con Apple silicon y Vision Pro excluidos), la candidata fuente se actualizó a iOS `1.4.2 (42)`, runtime `ios-1.4.2-42`, con `ios.supportsTablet: true`. Android permanece sin cambios en `1.4.0 (80)`.
+- Esta candidata todavía no está compilada ni cargada a TestFlight. Build 41 es la candidata anterior; no representa la nueva compatibilidad iPad.
+- La build 42 requiere QA de la experiencia en un iPhone y un iPad reales, y revisar los tamaños de captura solicitados por App Store Connect antes de declararla lista.
+- Al revisar App Store Connect, 1.4.1 (41) continúa **En preparación para el envío**, asociada al borrador público; 0/10 capturas de iPhone, cuenta demo/contacto vacíos y publicación manual. No se ha enviado a revisión pública.
+
 ## Estado actual — 12 de diciembre de 2026, 18:46 GMT-5
 
 - La candidata **iOS 1.4.1 (build 41)** se compiló y firmó desde el commit `56e3a5827c8a4547e863578eba3a0eae62dcaedd` en el workflow [iOS local build #33](https://github.com/adminclean4jesus-lang/clean4jesus/actions/runs/49038055451). Runtime: `ios-1.4.1-41`; Android sigue en `1.4.0 (versionCode 80)`.
