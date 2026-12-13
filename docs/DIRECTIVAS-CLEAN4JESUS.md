@@ -258,6 +258,9 @@ La build candidata iOS 1.4.1 (41), commit `56e3a5827c8a4547e863578eba3a0eae62dca
 - No reutilizar como capturas de App Store recursos web/landing de versiones antiguas ni contenido comunitario de muestra; verificar la versión que muestran y capturar la build candidata real en iPhone.
 - Si App Store Connect no carga una vista con datos completos, no asumir que la declaración está contestada ni cambiarla por inferencia. Para datos de acceso, la cuenta demo y su contraseña se introducen directamente en la sección de revisión; no solicitar que se envíen por chat.
 
+- Para capturas públicas de App Store, comprobar las dimensiones aceptadas en el grupo de dispositivo seleccionado en App Store Connect: no asumir que una captura válida para un iPhone antiguo será aceptada en el grupo actual. Mantener originales del titular y generar copias redimensionadas a las dimensiones exactas cuando haga falta, sin retocar la interfaz ni simular funciones.
+- Revisar cada captura antes de subirla: excluir nombres visibles, contenido personal o sensible, controles nativos de permisos de Apple y referencias a TestFlight; priorizar pantallas propias de la app que expliquen funciones reales. Las capturas de iPhone no sustituyen una comprobación de recursos de iPad cuando la app es universal.
+
 
 - La revalidación del 13 de diciembre confirmó China continental en «No disponible» (174 regiones disponibles) y Mac/Vision Pro desactivados, aunque los avisos chinos aún aparecían en la ficha pública.
 - En esa misma fecha, build 41 aparecía «En pruebas» en el grupo interno `Team (Expo)`; el grupo externo conservaba solo build 40 «Pendiente de revisión». Verificar cada grupo antes de indicar disponibilidad a testers.
