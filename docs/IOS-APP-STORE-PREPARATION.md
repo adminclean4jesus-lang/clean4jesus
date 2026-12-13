@@ -185,3 +185,4 @@ Antes de enviar: confirmar cuestionario de privacidad y edad, URLs, cuenta de so
 4. Export compliance y estado DSA del titular confirmados con información real.
 5. QA en iPhone de la build 41: límites por app/PIN y regresiones principales; el error de aridad reportado aún no tiene reproducción.
 6. Enviar a revisión pública solo después de cerrar lo anterior y recibir instrucción explícita del titular.
+- Revisión posterior en App Store Connect (13 de diciembre): «Privacidad de la app» sí cargó al abrir la ruta del panel. La declaración publicada incluye nombre, fotos/vídeos, correo, ID de usuario y otro contenido del usuario, vinculados a la identidad y usados para funcionalidad; no aparece Device ID. Reconciliar antes del envío con el `installation_id` persistente y tokens push guardados por la app. En cambio, «Cumplimiento normativo de la app» siguió sin renderizar datos después de navegar y recargar; export compliance/DSA continúan sin verificación.
