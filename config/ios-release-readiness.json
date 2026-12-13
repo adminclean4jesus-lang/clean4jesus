@@ -37,7 +37,7 @@
     "accountDeletionVerified": false,
     "reviewInstructionsAndDemoAccountReady": false,
     "exportComplianceAnswered": false,
-    "productionBuildProcessed": true,
+    "productionBuildProcessed": false,
     "appStoreReviewApproved": false
   }
 }
