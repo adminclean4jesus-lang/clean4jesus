@@ -253,3 +253,5 @@ La build candidata iOS 1.4.1 (41), commit `56e3a5827c8a4547e863578eba3a0eae62dca
 - Si App Store Connect no carga una vista con datos completos, no asumir que la declaración está contestada ni cambiarla por inferencia. Para datos de acceso, la cuenta demo y su contraseña se introducen directamente en la sección de revisión; no solicitar que se envíen por chat.
 
 
+- La revalidación del 13 de diciembre confirmó China continental en «No disponible» (174 regiones disponibles) y Mac/Vision Pro desactivados, aunque los avisos chinos aún aparecían en la ficha pública.
+- En esa misma fecha, build 41 aparecía «En pruebas» en el grupo interno `Team (Expo)`; el grupo externo conservaba solo build 40 «Pendiente de revisión». Verificar cada grupo antes de indicar disponibilidad a testers.

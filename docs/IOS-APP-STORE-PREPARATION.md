@@ -167,3 +167,21 @@ Antes de enviar: confirmar cuestionario de privacidad y edad, URLs, cuenta de so
 2. Para la nueva build `1.3.36 (26)`, esperar compilación y firma del PR de iOS; no reutilizar la IPA `25` para validar cambios nuevos.
 3. Instalar en iPhone y ejecutar `IOS-DEVICE-QA-MATRIX.md`: arranque, Family Controls, edición con PIN, selección activa, límites independientes, Shield, “Uso de hoy”, permiso revocado, idiomas y offline.
 4. Registrar dispositivo, iOS, build, resultado y evidencia sin PIN, nombres de apps privadas ni datos de Comunidad.
+
+## Revalidación final de decisiones y TestFlight — 13 de diciembre de 2026
+
+- App Store Connect muestra la build iOS **1.4.1 (41)** en el grupo interno `Team (Expo)` con estado **En pruebas** y 9 testers. El grupo externo `test clean4jesus` sigue con solo **1.4.1 (40)**, estado **Pendiente de revisión**, 5 testers y 7 sesiones; build 41 no disponible externamente.
+- La ficha pública 1.4.1 está en **En preparación para el envío**, con build 41 asociada y publicación manual. Tiene **0/10 capturas iPhone** y **0/3 vistas previas**.
+- Se verificaron vacíos los campos de usuario/contraseña de demostración y los cuatro datos de contacto de App Review. Como la app requiere iniciar sesión, deben completarse directamente en App Store Connect con una cuenta operativa; no compartir contraseñas por chat.
+- «Precio y disponibilidad» confirma **174 regiones disponibles** y **China continental como única región no disponible**. Las opciones de Mac con Apple silicon y Apple Vision Pro están desactivadas. Los avisos de China aún visibles en la ficha no contradicen ese resumen de disponibilidad.
+- La vista de privacidad quedó en blanco incluso después de recargar; no se pudo confirmar su declaración guardada. Sigue pendiente contrastarla con el UUID persistente de instalación y los tokens push antes del envío.
+- No se encontró la skill conectada `clean4jesus-executive-team` en la búsqueda organizacional ni en las rutas locales revisadas; no se recreó atribuyéndole contenido. La revisión requerida de Privacidad/Legal permanece abierta.
+
+### Bloqueos antes del envío público
+
+1. Capturas auténticas de la build 41 en iPhone, cargadas en App Store Connect.
+2. Cuenta demo y contacto operativo de App Review completados directamente en el panel.
+3. Revisión de privacidad (incluidos ID de instalación y tokens push), política pública desplegada, términos y borrado/retención con Privacidad/Legal.
+4. Export compliance y estado DSA del titular confirmados con información real.
+5. QA en iPhone de la build 41: límites por app/PIN y regresiones principales; el error de aridad reportado aún no tiene reproducción.
+6. Enviar a revisión pública solo después de cerrar lo anterior y recibir instrucción explícita del titular.
