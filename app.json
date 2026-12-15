@@ -29,11 +29,11 @@
     },
     "ios": {
       "appleTeamId": "Z7NA7KP494",
-      "version": "1.4.2",
-      "runtimeVersion": "ios-1.4.2-42",
+      "version": "1.4.1",
+      "runtimeVersion": "ios-1.4.1-43",
       "bundleIdentifier": "com.clean4jesus.app",
-      "buildNumber": "42",
-      "supportsTablet": true,
+      "buildNumber": "43",
+      "supportsTablet": false,
       "entitlements": {
         "com.apple.developer.family-controls": true,
         "com.apple.security.application-groups": [
