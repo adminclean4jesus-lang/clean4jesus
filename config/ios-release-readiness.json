@@ -1,0 +1,44 @@
+{
+  "candidate": {
+    "version": "1.4.1",
+    "buildNumber": "43",
+    "runtimeVersion": "ios-1.4.1-43",
+    "bundleIdentifier": "com.clean4jesus.app",
+    "easProfile": "ios-production",
+    "easChannel": "ios-production"
+  },
+  "familyControlsDistributionTargets": [
+    {
+      "bundleIdentifier": "com.clean4jesus.app",
+      "target": "Main app"
+    },
+    {
+      "bundleIdentifier": "com.clean4jesus.app.device-activity-monitor",
+      "target": "DeviceActivityMonitorExtension"
+    },
+    {
+      "bundleIdentifier": "com.clean4jesus.app.DeviceActivityReport",
+      "target": "DeviceActivityReportExtension"
+    },
+    {
+      "bundleIdentifier": "com.clean4jesus.app.shield-action",
+      "target": "ShieldActionExtension"
+    },
+    {
+      "bundleIdentifier": "com.clean4jesus.app.shield-config",
+      "target": "ShieldConfigurationExtension"
+    }
+  ],
+  "manualGates": {
+    "testFlightReviewApproved": false,
+    "deviceQaPassed": false,
+    "familyControlsDistributionApproved": true,
+    "appStoreMetadataAndPrivacyVerified": false,
+    "accountDeletionVerified": false,
+    "reviewInstructionsAndDemoAccountReady": false,
+    "exportComplianceAnswered": false,
+    "productionBuildProcessed": false,
+    "appStoreReviewApproved": false
+  }
+}
+
