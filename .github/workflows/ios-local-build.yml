@@ -11,7 +11,9 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-26
+    # macos-26 selects ARM64. Use the Intel pool as a fallback when the ARM
+    # hosted runner is queued without ever assigning a runner.
+    runs-on: macos-26-intel
     timeout-minutes: 60
     permissions:
       contents: read
