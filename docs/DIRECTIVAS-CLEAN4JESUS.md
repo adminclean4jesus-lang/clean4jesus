@@ -364,3 +364,7 @@ La build candidata iOS 1.4.1 (41), commit `56e3a5827c8a4547e863578eba3a0eae62dca
 
 - Google Play rechazó el AAB 1.4.1 con `versionCode 81` porque ese código ya estaba registrado, aunque el bundle local compilaba y su certificado coincidía. Consultar el código de versión usado por Play antes de crear cada release; incrementar a un código no utilizado y regenerar el AAB firmado. No intentar resolverlo editando solo el nombre de versión en Play Console.
 - Android 1.4.1 (82) se reconstruyó y verificó con la misma firma de carga previamente aceptada. El 20-dic-2026 se envió a revisión de Google Play como lanzamiento completo, con disponibilidad configurada en 178 países/regiones más «Resto del mundo». Play mostró una advertencia no bloqueante: no se adjuntó archivo de desofuscación; el bundle incluye símbolos de depuración nativos. El envío está en revisión, no publicado; confirmar el estado antes de comunicar disponibilidad pública.
+
+## Build iOS bloqueada sin asignación de runner — 22 de diciembre de 2026
+
+- Dos ejecuciones del workflow de IPA quedaron en cola con `runner_id=0` y sin pasos; una terminó cancelada tras esperar, así que no fue un error de compilación. Si `macos-26` no recibe runner, probar la etiqueta oficial `macos-26-intel` y confirmar en los metadatos del job que se asignó una máquina antes de diagnosticar fallos de Xcode/EAS. El input `submit_to_testflight` debe permanecer desactivado al generar un IPA para revisión local; la creación del artefacto no autoriza su envío.
