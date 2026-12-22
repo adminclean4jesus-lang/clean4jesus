@@ -3,7 +3,7 @@
     "name": "Clean4Jesus",
     "slug": "clean4jesus",
     "scheme": "clean4jesus",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "runtimeVersion": "1.3.64",
     "updates": {
       "url": "https://u.expo.dev/11080973-79ad-4aa0-8a81-2a8148d732c4",
@@ -16,7 +16,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "android": {
-      "versionCode": 80,
+      "versionCode": 82,
       "package": "com.clean4jesus.app",
       "adaptiveIcon": {
         "backgroundColor": "#02174B",
@@ -29,6 +29,7 @@
     },
     "ios": {
       "appleTeamId": "Z7NA7KP494",
+      "usesAppleSignIn": true,
       "version": "1.4.1",
       "runtimeVersion": "ios-1.4.1-43",
       "bundleIdentifier": "com.clean4jesus.app",
@@ -49,6 +50,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-apple-authentication",
       "@bacons/apple-targets",
       "expo-updates",
       [
