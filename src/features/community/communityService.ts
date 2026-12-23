@@ -103,19 +103,27 @@ export async function createCommunityPost(
 ) {
   const title = values.title.trim();
   const body = values.body.trim();
-  if (title.length < 3 || body.length < 10) {
-    throw new Error("Escribe un titulo y un mensaje un poco más completos.");
-  }
+  if (body.length < 10) throw new Error("El mensaje debe tener al menos 10 caracteres.");
+  const resolvedTitle = title || (values.kind === "testimony" ? makeTestimonyTitle(body) : "");
+  if (resolvedTitle.length < 3) throw new Error("El título debe tener al menos 3 caracteres.");
 
   const { error } = await getSupabaseClient().from("community_posts").insert({
     author_id: userId,
     body,
     kind: values.kind,
-    title,
+    title: resolvedTitle,
   });
   if (error) {
     throw new Error(toCommunityWriteMessage(error.message, "No pudimos publicar tu mensaje."));
   }
+}
+
+function makeTestimonyTitle(body: string) {
+  const firstSentence = body.split(/(?<=[.!?])\s+/u, 1)[0]?.trim() ?? body;
+  const normalized = firstSentence.replace(/\s+/gu, " ");
+  if (normalized.length <= 80) return normalized;
+  const excerpt = normalized.slice(0, 77).replace(/\s+\S*$/u, "").trim();
+  return `${excerpt || normalized.slice(0, 77)}…`;
 }
 
 export async function setPrayerSupport(postId: string, userId: string, active: boolean) {
@@ -167,8 +175,15 @@ export async function createCommunityComment(postId: string, userId: string, bod
 }
 
 function toCommunityWriteMessage(message: string, fallback: string) {
-  if (message.includes("community_rate_limit")) {
+  const normalized = message.toLowerCase();
+  if (normalized.includes("community_rate_limit")) {
     return "Hiciste varios envios seguidos. Espera unos minutos antes de continuar.";
+  }
+  if (normalized.includes("jwt") || normalized.includes("session") || normalized.includes("row-level security")) {
+    return "Tu sesión pudo haber vencido. Cierra sesión, vuelve a entrar e intenta publicar otra vez.";
+  }
+  if (normalized.includes("network request failed") || normalized.includes("fetch failed")) {
+    return "No hay conexión con el servidor. Revisa internet e intenta publicar otra vez.";
   }
   return fallback;
 }

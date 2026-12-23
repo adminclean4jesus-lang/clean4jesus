@@ -2,10 +2,18 @@ name: iOS local build on GitHub macOS
 
 on:
   workflow_dispatch:
+    inputs:
+      submit_to_testflight:
+        description: Upload the built IPA to TestFlight after artifact creation
+        required: true
+        type: boolean
+        default: false
 
 jobs:
   build-ios:
-    runs-on: macos-26
+    # macos-26 selects ARM64. Use the Intel pool as a fallback when the ARM
+    # hosted runner is queued without ever assigning a runner.
+    runs-on: macos-26-intel
     timeout-minutes: 60
     permissions:
       contents: read
@@ -30,7 +38,7 @@ jobs:
         id: version
         shell: bash
         run: |
-          VERSION=$(node -p "require('./app.json').expo.version")
+          VERSION=$(node -p "require('./app.json').expo.ios.version || require('./app.json').expo.version")
           BUILD=$(node -p "require('./app.json').expo.ios.buildNumber")
           LABEL="v${VERSION}-build-${BUILD}"
           echo "Construyendo Clean4Jesus ${LABEL} desde ${GITHUB_SHA}"
@@ -46,7 +54,7 @@ jobs:
           EXPO_PUBLIC_TURNSTILE_CHALLENGE_URL: ${{ secrets.EXPO_PUBLIC_TURNSTILE_CHALLENGE_URL }}
         run: |
           mkdir -p artifacts
-          npx eas-cli build --platform ios --profile production --local --non-interactive --output ./artifacts/Clean4Jesus.ipa
+          npx eas-cli build --platform ios --profile ios-production --local --non-interactive --output ./artifacts/Clean4Jesus.ipa
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
@@ -56,6 +64,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload IPA to TestFlight
+        if: ${{ inputs.submit_to_testflight }}
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: npx eas-cli submit --platform ios --profile production --path ./artifacts/Clean4Jesus.ipa --non-interactive
+        run: npx eas-cli submit --platform ios --profile ios-production --path ./artifacts/Clean4Jesus.ipa --non-interactive

@@ -2,6 +2,7 @@ import { MaterialCommunityIcons } from "@/components/MaterialCommunityIcon";
 import { useMemo, useRef, useState } from "react";
 import {
   Alert,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -24,7 +25,8 @@ import {
   signInWithEmail,
   signUpWithEmail,
 } from "@/features/auth/authService";
-import { signInWithGoogle } from "@/features/auth/socialAuthService";
+import { signInWithApple, signInWithGoogle } from "@/features/auth/socialAuthService";
+import * as AppleAuthentication from "expo-apple-authentication";
 import { captchaConfig, captchaConfigurationError } from "@/features/auth/captchaConfig";
 import { TurnstileChallengeModal } from "@/features/auth/TurnstileChallengeModal";
 import { fonts, ThemeColors } from "@/theme";
@@ -199,6 +201,22 @@ export function CommunityAuthGate({ presentation = "card" }: CommunityAuthGatePr
     }
   }
 
+  async function handleAppleSignIn() {
+    if (socialSubmitting || submitInFlight.current) return;
+    if (!acceptedPolicies) {
+      Alert.alert(copy.agreementTitle, copy.agreementBody);
+      return;
+    }
+    setSocialSubmitting(true);
+    try {
+      await signInWithApple(language);
+    } catch (error) {
+      Alert.alert(copy.failed, getAuthErrorMessage(error, language, copy.retry));
+    } finally {
+      setSocialSubmitting(false);
+    }
+  }
+
   if (confirmationEmail) {
     return (
       <View style={[styles.card, presentation === "onboarding" && styles.onboarding]} testID="community-auth-gate">
@@ -261,6 +279,15 @@ export function CommunityAuthGate({ presentation = "card" }: CommunityAuthGatePr
       {mode !== "forgot" ? (
         <>
           <View style={styles.socialStack}>
+            {Platform.OS === "ios" ? (
+              <AppleAuthentication.AppleAuthenticationButton
+                buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+                buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+                cornerRadius={24}
+                onPress={() => void handleAppleSignIn()}
+                style={{ height: 48, width: "100%" }}
+              />
+            ) : null}
             <SocialButton
               disabled={socialSubmitting || submitting}
               label={socialSubmitting ? copy.connecting : copy.google}

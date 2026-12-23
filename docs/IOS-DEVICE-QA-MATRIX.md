@@ -1,6 +1,6 @@
 # Matriz de Pruebas de Calidad (QA) para iOS
 
-- **Actualizada**: 2026-09-13
+- **Actualizada**: 2026-12-12
 - **Objetivo**: Asegurar la estabilidad, accesibilidad y rendimiento en dispositivos iOS reales y simuladores.
 
 ## Matriz de Dispositivos y Versiones
@@ -15,7 +15,22 @@
 
 ## Checkpoint y candidata
 
-La última IPA enviada a TestFlight es `1.3.35 (25)`: Family Controls, límites independientes, Shield de marca y `DeviceActivityReport` empaquetado como ExtensionKit. Su procesamiento y los testers internos aún requieren confirmación en App Store Connect. La fuente `1.3.36 (26)` contiene correcciones de PIN y coherencia de selección/estado, pero todavía no está compilada ni validada en iPhone. Una build `25` no prueba esas correcciones.
+La nueva candidata de iOS es `1.4.2 (42)`, runtime `ios-1.4.2-42`; habilita compatibilidad de iPad conforme a la selección del titular. Aún no se ha compilado ni procesado en App Store Connect. Android conserva su versión independiente `1.4.0 (80)`. No marcar esta matriz como aprobada hasta instalar y probar la build 42 en iPhone y iPad reales. Capturar resultados sin nombres de apps seleccionadas, contenido personal, correo ni PIN.
+
+### Pruebas prioritarias para la build 42
+
+- [ ] Instalar/actualizar desde TestFlight y confirmar versión `1.4.2 (42)`.
+- [ ] En iPad: validar pantalla dividida/Stage Manager, orientación admitida, selector Family Controls, shield y reporte de uso; confirmar que el ancho de lectura y formularios siguen legibles.
+- [ ] Autorizar Family Controls y comprobar `FamilyActivityPicker`, selección, estado activo y persistencia al reiniciar.
+- [ ] Probar límites de 15 minutos a 4 horas en incrementos de 15 minutos; guardar varios límites y confirmar que no aparece `InvalidArgsNumberException`.
+- [ ] Reducir un límite sin PIN; intentar aumentarlo y verificar el requisito de PIN; comprobar bloqueo inmediato y estado tras guardar.
+- [ ] Verificar Shield, retorno al refugio sin interrumpir NU/Nequi, y «Ver uso de hoy» con estado con/sin datos.
+- [ ] Revisar entrada de correo de persona de confianza con teclado abierto, edición y navegación atrás.
+- [ ] Revisar registro, confirmación/reenvío de correo, inicio/cierre de sesión y eliminación de cuenta.
+- [ ] Recorrer Palabra, finalización de un día, compartir plan/versículo, Comunidad, perfil, idioma y tema claro/oscuro.
+- [ ] Probar permisos revocados/restaurados, modo sin conexión, arranque frío/caliente, Dynamic Type y VoiceOver.
+
+Histórico: la sección de abajo conserva pruebas diseñadas para builds anteriores; el checkpoint vigente para ejecutar esta matriz es `1.4.2 (42)`. No usar los estados históricos `1.3.35 (25)`/`1.3.36 (26)` para describir disponibilidad ni validación actual.
 
 Registrar por cada prueba: dispositivo, versión iOS, build instalada, fecha, pasos, resultado y evidencia sin exponer nombres de apps seleccionadas ni PIN.
 

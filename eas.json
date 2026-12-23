@@ -41,10 +41,27 @@
       "ios": {
         "simulator": false
       }
+    },
+    "ios-production": {
+      "channel": "ios-production",
+      "environment": "production",
+      "distribution": "store",
+      "env": {
+        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+        "C4J_IOS_PRODUCTION": "1"
+      },
+      "ios": {
+        "simulator": false
+      }
     }
   },
   "submit": {
     "production": {
+      "ios": {
+        "ascAppId": "6794878235"
+      }
+    },
+    "ios-production": {
       "ios": {
         "ascAppId": "6794878235"
       }
