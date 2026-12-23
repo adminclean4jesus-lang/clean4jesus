@@ -33,7 +33,8 @@ delete process.env.CLEAN4JESUS_PLATFORM;
 check("iOS marketing version matches candidate", app.ios?.version === readiness.candidate.version, "iOS version differs from config/ios-release-readiness.json");
 check("iOS build number matches candidate", app.ios?.buildNumber === readiness.candidate.buildNumber, "iOS build number differs from config/ios-release-readiness.json");
 check("iOS runtime is platform-specific", app.ios?.runtimeVersion === readiness.candidate.runtimeVersion && app.runtimeVersion !== app.ios.runtimeVersion, "iOS runtime is missing or shared with Android");
-check("Android version/code preserved", app.version === "1.4.0" && app.android?.versionCode === 80, "Android version or versionCode changed unexpectedly");
+check("Android version/code preserved", app.version === "1.4.1" && app.android?.versionCode === 82, "Android version or versionCode changed unexpectedly");
+check("Native Apple sign-in capability configured", app.ios?.usesAppleSignIn === true && app.plugins?.includes("expo-apple-authentication"), "Native Sign in with Apple capability/plugin is missing");
 check("Bundle ID and Family Controls entitlement configured", app.ios?.bundleIdentifier === readiness.candidate.bundleIdentifier && app.ios?.entitlements?.["com.apple.developer.family-controls"] === true, "iOS bundle ID or Family Controls entitlement is missing");
 const targetConfigs = [
   "targets/DeviceActivityMonitor/expo-target.config.js",
@@ -79,4 +80,5 @@ const pending = Object.entries(readiness.manualGates ?? {}).filter(([, complete]
 console.log(`\nManual App Store/device gates pending: ${pending.length}`);
 for (const name of pending) console.log(`- ${name}`);
 if (pending.length) console.log("\nThis candidate is not declared production-ready. Mark a gate complete only after recording verifiable App Store Connect or device evidence.");
+
 
