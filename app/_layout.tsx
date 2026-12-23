@@ -110,7 +110,7 @@ function RootContent({
     return null;
   }
 
-  const showPersistentTabBar = segments[0] === "(tabs)" || segments[0] === "plans";
+  const showPersistentTabBar = segments[0] === "(tabs)" || segments[0] === "plans" || segments[0] === "settings";
 
   return (
     <PaperProvider theme={createPaperTheme(colors, isDark)}>
@@ -163,6 +163,7 @@ function NavigatorContent({ colors, isDark, showPersistentTabBar }: { colors: Re
           <Stack.Screen name="ios-protection" options={{ title: getIosProtectionText(language).title }} />
           <Stack.Screen name="plans/[id]" options={{ headerShown: false }} />
           <Stack.Screen name="plans/[id]/day/[day]" options={{ headerShown: false }} />
+          <Stack.Screen name="authors/[slug]" options={{ headerShown: false }} />
           <Stack.Screen name="pin-setup" options={{ headerShown: false }} />
           <Stack.Screen name="pin-verify" options={{ title: coreFlowText(language, "pin.verify.title") }} />
         </Stack>
@@ -174,5 +175,5 @@ function NavigatorContent({ colors, isDark, showPersistentTabBar }: { colors: Re
 }
 
 function isAllowedNotificationRoute(route: string) {
-  return route === "/(tabs)/devotional" || /^\/plans\/[a-z0-9-]+(?:\/day\/[1-7])?$/.test(route);
+  return route === "/(tabs)/devotional" || route === "/(tabs)/community" || route === "/settings" || /^\/plans\/[a-z0-9-]+(?:\/day\/[1-7])?$/.test(route);
 }

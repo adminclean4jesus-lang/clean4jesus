@@ -51,12 +51,9 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{
-          tabBarIcon: ({ color, size }) => <MaterialCommunityIcons color={color} name="shield-check-outline" size={size - 2} />,
-          tabBarLabel: ({ color }) => <TabLabel color={color} text={uiText(language, "tabs.refuge")} />,
-          title: uiText(language, "tabs.refuge"),
-        }}
+        options={{ href: null }}
       />
+      <Tabs.Screen name="refuge" options={{ href: null }} />
       <Tabs.Screen
         name="devotional"
         options={{
@@ -75,11 +72,7 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="perfil"
-        options={{
-          tabBarIcon: ({ color, size }) => <MaterialCommunityIcons color={color} name="account-circle-outline" size={size - 2} />,
-          tabBarLabel: ({ color }) => <TabLabel color={color} text={uiText(language, "tabs.profile")} />,
-          title: uiText(language, "tabs.profile"),
-        }}
+        options={{ href: null }}
       />
     </Tabs>
   );

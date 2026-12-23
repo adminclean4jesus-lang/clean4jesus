@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from "@/components/MaterialCommunityIcon";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { PrimaryButton } from "@/components/PrimaryButton";
@@ -27,21 +27,37 @@ export function CommunityComposerModal({ initialKind, onClose, onPublished, user
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const submissionStarted = useRef(false);
+  const formGeneration = useRef(0);
 
-  useEffect(() => setKind(initialKind), [initialKind, visible]);
+  useEffect(() => {
+    formGeneration.current += 1;
+    if (!visible) return;
+    setKind(initialKind);
+    setTitle("");
+    setBody("");
+    submissionStarted.current = false;
+  }, [initialKind, visible]);
 
   async function publish() {
+    if (submissionStarted.current) return;
+    submissionStarted.current = true;
+    const generation = formGeneration.current;
     setSubmitting(true);
     try {
       await createCommunityPost(userId, { body, kind, title });
+      if (generation !== formGeneration.current) return;
       setTitle("");
       setBody("");
       onPublished();
       onClose();
-    } catch {
-      Alert.alert(copy.publishError, copy.retry);
+    } catch (error) {
+      if (generation === formGeneration.current) {
+        Alert.alert(copy.publishError, error instanceof Error ? error.message : copy.retry);
+      }
     } finally {
-      setSubmitting(false);
+      submissionStarted.current = false;
+      if (generation === formGeneration.current) setSubmitting(false);
     }
   }
 
@@ -68,7 +84,7 @@ export function CommunityComposerModal({ initialKind, onClose, onPublished, user
           <TextInput
             maxLength={100}
             onChangeText={setTitle}
-            placeholder={copy.shortTitle}
+            placeholder={kind === "testimony" ? copy.testimonyTitleOptional : copy.shortTitle}
             placeholderTextColor={colors.muted}
             style={styles.input}
             value={title}
