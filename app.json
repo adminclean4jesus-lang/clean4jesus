@@ -31,9 +31,9 @@
       "appleTeamId": "Z7NA7KP494",
       "usesAppleSignIn": true,
       "version": "1.4.1",
-      "runtimeVersion": "ios-1.4.1-43",
+      "runtimeVersion": "ios-1.4.1-44",
       "bundleIdentifier": "com.clean4jesus.app",
-      "buildNumber": "43",
+      "buildNumber": "44",
       "supportsTablet": false,
       "entitlements": {
         "com.apple.developer.family-controls": true,
@@ -151,3 +151,4 @@
     }
   }
 }
+
