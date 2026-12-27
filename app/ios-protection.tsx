@@ -115,6 +115,7 @@ export default function IosProtectionScreen() {
           onPress: () => router.push("/pin-setup?after=ios-limit-configured"),
         },
       ]);
+      return false;
     } catch (error) {
       await loadStatus();
       const message = getIosAuthorizationErrorMessage(error);
