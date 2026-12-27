@@ -10,7 +10,11 @@ import { useAppAppearance } from "@/features/appearance/AppearanceProvider";
 import { useI18n } from "@/features/i18n/I18nProvider";
 import { flowText } from "@/features/i18n/flowText";
 import { supportedLanguages } from "@/features/i18n/i18n";
-import { getGeneralPushEnabled, setGeneralPushEnabled } from "@/features/notifications/generalPushSubscriptionService";
+import {
+  getGeneralPushEnabled,
+  getGeneralPushSetupErrorMessage,
+  setGeneralPushEnabled,
+} from "@/features/notifications/generalPushSubscriptionService";
 import { hasPin } from "@/features/pin/pinService";
 import {
   copyPrivateDnsHost,
@@ -92,11 +96,11 @@ export default function SettingsScreen() {
     try {
       await setGeneralPushEnabled(enabled, language);
       setGeneralPushEnabledState(enabled);
-    } catch {
+    } catch (error) {
       setGeneralPushEnabledState(await getGeneralPushEnabled());
       Alert.alert(
         flowText(language, "notifications.general.errorTitle"),
-        flowText(language, "notifications.general.errorBody"),
+        getGeneralPushSetupErrorMessage(error, language),
       );
     } finally {
       setGeneralPushBusy(false);

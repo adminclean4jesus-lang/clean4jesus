@@ -1,8 +1,8 @@
 {
   "candidate": {
     "version": "1.4.4",
-    "buildNumber": "47",
-    "runtimeVersion": "ios-1.4.4-47",
+    "buildNumber": "48",
+    "runtimeVersion": "ios-1.4.4-48",
     "bundleIdentifier": "com.clean4jesus.app",
     "easProfile": "ios-production",
     "easChannel": "ios-production"

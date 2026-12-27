@@ -33,7 +33,7 @@ delete process.env.CLEAN4JESUS_PLATFORM;
 check("iOS marketing version matches candidate", app.ios?.version === readiness.candidate.version, "iOS version differs from config/ios-release-readiness.json");
 check("iOS build number matches candidate", app.ios?.buildNumber === readiness.candidate.buildNumber, "iOS build number differs from config/ios-release-readiness.json");
 check("iOS runtime is platform-specific", app.ios?.runtimeVersion === readiness.candidate.runtimeVersion && app.runtimeVersion !== app.ios.runtimeVersion, "iOS runtime is missing or shared with Android");
-check("Android version/code preserved", app.version === "1.4.1" && app.android?.versionCode === 82, "Android version or versionCode changed unexpectedly");
+check("Android version/code preserved", app.version === "1.4.3" && app.android?.versionCode === 82, "Android version or versionCode changed unexpectedly");
 check("Native Apple sign-in capability configured", app.ios?.usesAppleSignIn === true && app.plugins?.includes("expo-apple-authentication"), "Native Sign in with Apple capability/plugin is missing");
 check("Bundle ID and Family Controls entitlement configured", app.ios?.bundleIdentifier === readiness.candidate.bundleIdentifier && app.ios?.entitlements?.["com.apple.developer.family-controls"] === true, "iOS bundle ID or Family Controls entitlement is missing");
 const targetConfigs = [
@@ -63,8 +63,8 @@ check("iOS dynamic config selects production OTA channel", iosProductionConfig.u
 check("default OTA channel remains Android closed beta", iosConfig.updates?.requestHeaders?.["expo-channel-name"] === "closed-beta", "Default/Android OTA channel was changed from closed-beta");
 check("Android config still removes Apple targets plugin", !androidConfig.plugins?.some((plugin) => (Array.isArray(plugin) ? plugin[0] : plugin) === "@bacons/apple-targets"), "Android config unexpectedly includes Apple targets plugin");
 check("iOS build and submit workflow use dedicated profile", workflow.includes("--profile ios-production") && workflow.includes("expo.ios.version || require('./app.json').expo.version"), "GitHub iOS workflow does not use the platform-specific release config");
-check("iOS per-app limits offer 15-minute increments through 4 hours", /stride\(from: 15, through: 240, by: 15\)/.test(swift), "Native iOS limit options do not cover 15-minute increments through 240 minutes");
-check("JS and native limit-editor signatures accept language and PIN gate", /presentPerAppLimitEditor\(language, allowIncrease = false\)/.test(jsModule) && /presentPerAppLimitEditor\(language: string, allowIncrease\?: boolean\)/.test(dts) && /AsyncFunction\("presentPerAppLimitEditor"\) \{ \(language: String, allowIncrease: Bool, promise: Promise\)/.test(swift), "The iOS limit-editor JS/type/Swift signatures do not agree");
+check("iOS per-app limits offer 15-minute increments through 3 hours", /stride\(from: 15, through: 180, by: 15\)/.test(swift), "Native iOS limit options do not cover 15-minute increments through 180 minutes");
+check("JS and native limit-editor signatures accept duration-choice gate", /presentPerAppLimitEditor\(language, allowIncrease = false, requireDurationChoice = false\)/.test(jsModule) && /presentPerAppLimitEditor\(language: string, allowIncrease\?: boolean, requireDurationChoice\?: boolean\)/.test(dts) && /AsyncFunction\("presentPerAppLimitEditor"\) \{ \(language: String, allowIncrease: Bool, requireDurationChoice: Bool, promise: Promise\)/.test(swift), "The iOS limit-editor JS/type/Swift signatures do not agree");
 
 console.log("iOS release static configuration:");
 for (const item of checks) console.log(`${item.passed ? "PASS" : "FAIL"} ${item.label}`);

@@ -373,13 +373,18 @@ public class Clean4JesusIosProtectionModule: Module {
 
         let originalRules = self.synchronizedPerAppLimits(for: selection)
         let storedRules = self.loadPerAppLimits()
-        let editorRules = requireDurationChoice
-          ? originalRules.map { rule in
-              storedRules.contains(where: { $0.token == rule.token })
-                ? rule
-                : StoredApplicationLimit(id: rule.id, token: rule.token, minutes: -1, enabled: true)
+        let editorRules: [StoredApplicationLimit]
+        if requireDurationChoice {
+          let firstSetup = allowIncrease && !self.hasUserConfiguredPerAppLimits()
+          editorRules = originalRules.map { rule in
+            if firstSetup || !storedRules.contains(where: { $0.token == rule.token }) {
+              return StoredApplicationLimit(id: rule.id, token: rule.token, minutes: -1, enabled: true)
             }
-          : originalRules
+            return rule
+          }
+        } else {
+          editorRules = originalRules
+        }
         let editor = PerAppLimitEditorScreen(
           rules: editorRules,
           language: language,
@@ -653,12 +658,9 @@ public class Clean4JesusIosProtectionModule: Module {
 
   private func hasUserConfiguredPerAppLimits() -> Bool {
     guard let defaults = userDefaults else { return false }
-    if defaults.object(forKey: perAppLimitsConfiguredKey) != nil {
-      return defaults.bool(forKey: perAppLimitsConfiguredKey)
-    }
-    // Releases before this marker already exposed rules to the user. Keep their
-    // existing settings protected on upgrade rather than silently allowing edits.
-    return !loadPerAppLimits().isEmpty
+    // A stored rule can be a legacy 30-minute default. Only the marker written
+    // after saving the native duration picker proves that the person chose it.
+    return defaults.bool(forKey: perAppLimitsConfiguredKey)
   }
 
   private func synchronizedPerAppLimits(for selection: FamilyActivitySelection) -> [StoredApplicationLimit] {

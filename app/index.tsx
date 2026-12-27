@@ -149,8 +149,16 @@ function IosGateScreen() {
         selection = await iosProtectionService.presentFamilyActivityPicker(language);
       }
       const limits = await iosProtectionService.getPerAppLimitSummary();
-      if (limits.applications > limits.configuredApplications) {
-        await iosProtectionService.presentPerAppLimitEditor(language, true, true);
+      const needsPerAppSetup = limits.applications > 0 && (
+        !limits.hasUserConfiguredLimits ||
+        limits.applications > limits.configuredApplications
+      );
+      if (needsPerAppSetup) {
+        await iosProtectionService.presentPerAppLimitEditor(
+          language,
+          !limits.hasUserConfiguredLimits,
+          true,
+        );
       }
 
       const configured = await iosProtectionService.configureProtection({

@@ -18,6 +18,17 @@ describe("iOS per-app limits and Shield contracts", () => {
     expect(source).not.toContain("setDailyLimit");
   });
 
+  it("requires a first duration choice and does not trust legacy 30-minute defaults", () => {
+    const onboardingSource = read("app/index.tsx");
+    const moduleSource = read("modules/clean4jesus-ios-protection/ios/Clean4JesusIosProtectionModule.swift");
+
+    expect(onboardingSource).toContain("!limits.hasUserConfiguredLimits");
+    expect(onboardingSource).toContain("presentPerAppLimitEditor(");
+    expect(moduleSource).toContain("let firstSetup = allowIncrease && !self.hasUserConfiguredPerAppLimits()");
+    expect(moduleSource).toContain("return defaults.bool(forKey: perAppLimitsConfiguredKey)");
+    expect(moduleSource).not.toContain("return !loadPerAppLimits().isEmpty");
+  });
+
   it("registers one DeviceActivity event for each opaque application token", () => {
     const moduleSource = read("modules/clean4jesus-ios-protection/ios/Clean4JesusIosProtectionModule.swift");
     const monitorSource = read("targets/DeviceActivityMonitor/DeviceActivityMonitorExtension.swift");
@@ -34,9 +45,9 @@ describe("iOS per-app limits and Shield contracts", () => {
     const moduleSource = read("modules/clean4jesus-ios-protection/ios/Clean4JesusIosProtectionModule.swift");
     const monitorSource = read("targets/DeviceActivityMonitor/DeviceActivityMonitorExtension.swift");
 
-    expect(moduleSource).toContain("private let options = [0, 15, 30, 60, 120]");
-    expect(moduleSource).toContain("Text(minutes == 0 ? copy.block");
-    expect(moduleSource).toContain("applyImmediateAppBlocks");
+    expect(moduleSource).toContain("private let options = [0] + Array(stride(from: 15, through: 180, by: 15))");
+    expect(moduleSource).toContain("Text(minutes == -1 ? copy.chooseTime : minutes == 0 ? copy.blocked");
+    expect(moduleSource).toContain("private func applyApplicationShields(_ rules: [StoredApplicationLimit])");
     expect(moduleSource).toContain('$0.enabled && $0.minutes == 0');
     expect(moduleSource).not.toContain("Bloquear todo el día");
     expect(monitorSource).toContain("applyImmediateBlocks(defaults: defaults)");

@@ -98,9 +98,13 @@ export default function IosProtectionScreen() {
     return () => subscription.remove();
   }, [loadStatus]);
 
-  async function openPerAppLimitEditor(allowIncrease = false) {
+  async function openPerAppLimitEditor(allowIncrease = false, requireDurationChoice = false) {
     try {
-      const summary = await iosProtectionService.presentPerAppLimitEditor(language, allowIncrease);
+      const summary = await iosProtectionService.presentPerAppLimitEditor(
+        language,
+        allowIncrease,
+        requireDurationChoice,
+      );
       setLimitSummary(summary);
       await loadStatus();
 
@@ -209,7 +213,10 @@ export default function IosProtectionScreen() {
       Alert.alert(copy.limitErrorTitle, copy.limitErrorBody);
       return;
     }
-    await openPerAppLimitEditor(!limitSummary.hasUserConfiguredLimits);
+    await openPerAppLimitEditor(
+      !limitSummary.hasUserConfiguredLimits,
+      !limitSummary.hasUserConfiguredLimits,
+    );
   }
 
   async function handleViewUsage() {
