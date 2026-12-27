@@ -223,8 +223,13 @@ export async function deleteMyAccount(userId: string, password: string, captchaT
 }
 
 export async function signOut() {
-  await clearAccountabilityDevice();
-  const { error } = await getSupabaseClient().auth.signOut({ scope: "local" });
+  void clearAccountabilityDevice().catch(() => undefined);
+  let error: unknown;
+  try {
+    error = (await getSupabaseClient().auth.signOut({ scope: "local" })).error;
+  } catch (signOutError) {
+    error = signOutError;
+  }
   if (error) {
     throw new AuthServiceError("sign_out_failed", "No pudimos cerrar la sesión. Intenta de nuevo.");
   }

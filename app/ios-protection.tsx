@@ -404,9 +404,6 @@ export default function IosProtectionScreen() {
           </Button>
         ) : null}
 
-        <Button mode="text" onPress={() => router.push("/ios-readiness")} style={styles.button} textColor={colors.primary}>
-          {copy.readiness}
-        </Button>
       </ScrollView>
     </SafeAreaView>
   );

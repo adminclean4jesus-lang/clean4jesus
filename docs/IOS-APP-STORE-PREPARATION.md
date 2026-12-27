@@ -4,9 +4,11 @@
 
 - Apple rechazó 1.4.1 (43) porque la pantalla de acceso ofrecía Google sin una alternativa equivalente de inicio de sesión privado. Se añadió el botón nativo de Apple en el flujo iOS; usa `expo-apple-authentication` y `supabase.auth.signInWithIdToken` con nonce SHA-256.
 - El botón pide nombre/correo solo en el flujo del sistema; el perfil guarda el nombre únicamente si Apple lo entrega. Supabase recibe el identity token; no se exponen tokens a logs.
-- Antes de generar/entregar una nueva IPA: habilitar Apple como proveedor en el proyecto Supabase de producción, verificar Sign in with Apple capability y perfiles del App ID principal en Apple Developer/EAS, y confirmar la versión/build iOS siguiente. Probar alta primera vez, ocultar correo, cancelar, reingreso y sesión persistente en iPhone físico.
+- Proveedor Apple verificado en Supabase producción el 27-dic-2026: habilitado con Client ID `com.clean4jesus.app`, coincidente con el bundle. La build 45 ya está en TestFlight; la nueva candidata es 1.4.3 (46), runtime `ios-1.4.3-46`. La build debe probarse en iPhone para alta inicial, correo privado, cancelación, reingreso y sesión persistente.
 - Notas sugeridas para App Review (English): “On the sign-in screen, select ‘Continue with Apple’ next to Google. Complete the native Apple authorization sheet. The app exchanges the Apple identity token with Supabase. To test email privacy, choose Hide My Email. The full name is requested only during the first authorization and may be unavailable on later sign-ins.”
-- No se ha generado ni subido un IPA con esta corrección todavía. El workflow macOS actual carga automáticamente a TestFlight después de compilar, así que requiere separar esas etapas antes de usarlo para generar un artefacto sin carga externa.
+- El workflow macOS separa la creación del artefacto de su carga mediante el input `submit_to_testflight`; para esta solicitud debe ejecutarse con `true`. Eso carga el IPA a TestFlight, pero no lo envía a revisión pública.
+
+Verificación posterior: el 27-dic-2026 el titular compartió una captura de Supabase de producción con Apple habilitado y Client ID `com.clean4jesus.app`, coincidente con el bundle. La clave vacía está etiquetada «for OAuth»; el login nativo implementado usa `signInWithIdToken` y no depende de esa clave. Falta probar el acceso en un dispositivo con el build candidato.
 
 ## Acceso Family Controls Distribution concedido — 14 de diciembre de 2026
 

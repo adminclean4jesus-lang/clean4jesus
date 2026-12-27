@@ -3,6 +3,14 @@ Total output lines: 801
 
 # Directivas Clean4Jesus
 
+## Feedback TestFlight: Comunidad y racha — 23 de diciembre de 2026
+
+- En el feedback inspeccionado de TestFlight para iOS 1.4.1 (43), un tester reportó un crash al salir de Comunidad. Invalidar las solicitudes del feed en el blur/desmontaje y descartar respuestas tardías. Aplicar el mismo cuidado a formularios y gates con operaciones asíncronas.
+- Si el formulario presenta el título de testimonio como opcional, permitir publicar solo el relato: derivar un título breve del primer enunciado y conservar las validaciones del cuerpo. Evitar dobles envíos y errores visibles después de cerrar el formulario.
+- Mostrar la racha diaria de manera prominente en Refugio. No duplicarla en Palabra ni Comunidad; mantener Comunidad y el acceso al acompañamiento uno a uno.
+- El reporte del titular menciona también un crash durante configuración y una captura de TestFlight que no estaba disponible entre los comentarios inspeccionados. No declarar diagnosticado ese crash hasta obtener la imagen o el crash log y reproducir el flujo en iOS.
+- Cada cambio de la candidata requiere una nueva IPA: aumentar juntos `ios.buildNumber` y `ios.runtimeVersion`. No afirmar que está en TestFlight ni lista para producción hasta verificar la carga y ejecutar QA en dispositivo.
+
 ## Rechazo App Store Guideline 4.8 — Sign in with Apple
 
 - Si iOS ofrece acceso de terceros (por ejemplo, Google), mostrar también el botón nativo oficial de Sign in with Apple en el mismo flujo de alta/acceso, con visibilidad comparable. Mantener el botón solo en iOS si el módulo nativo no soporta Android.
@@ -10,6 +18,7 @@ Total output lines: 801
 - El nombre completo solo suele venir en la autorización inicial: guardarlo si Apple lo entrega, tolerar que correo/nombre sean nulos en inicios posteriores y respetar el correo privado relay. No vincular cuentas existentes automáticamente solo por coincidencia de correo.
 - Verificar `ios.usesAppleSignIn`, capability y provisioning del bundle principal en una build firmada. Confirmar en Supabase que Apple esté habilitado y revisar el flujo en dispositivo real. App Review requiere instrucciones concretas en inglés para localizar y probar el botón.
 - Para la compilación de App Store, el runner macOS del workflow vigente también sube el IPA a TestFlight. No dispararlo si el alcance es generar un artefacto sin carga; separar compilación y entrega o dejar explícito ese efecto.
+- El workflow #39 generó el artefacto IPA 1.4.1 (43) desde código que ya incluye el botón Apple y el intercambio de ID token; la carga a TestFlight se omitió. La comprobación remota posterior encontró Supabase Apple deshabilitado, por lo que habilitamos solo el proveedor nativo con `com.clean4jesus.app` como audiencia permitida (sin secret web). Para una nueva IPA tras un build 43 ya generado, subir a 44 y cambiar runtime a `ios-1.4.1-44`; mantener apagado `submit_to_testflight` mientras el objetivo sea recuperar el artefacto para ASC.
 
 ## Family Controls Distribution concedido — 14 de diciembre de 2026
 
@@ -368,3 +377,28 @@ La build candidata iOS 1.4.1 (41), commit `56e3a5827c8a4547e863578eba3a0eae62dca
 ## Build iOS bloqueada sin asignación de runner — 22 de diciembre de 2026
 
 - Dos ejecuciones del workflow de IPA quedaron en cola con `runner_id=0` y sin pasos; una terminó cancelada tras esperar, así que no fue un error de compilación. Si `macos-26` no recibe runner, probar la etiqueta oficial `macos-26-intel` y confirmar en los metadatos del job que se asignó una máquina antes de diagnosticar fallos de Xcode/EAS. El input `submit_to_testflight` debe permanecer desactivado al generar un IPA para revisión local; la creación del artefacto no autoriza su envío.
+
+## Diagnóstico de publicación en Comunidad — 23 de diciembre de 2026
+
+- En el reporte de “no deja publicar”, el build iOS 43 sí consultaba el feed, pero no había ninguna petición de inserción en `community_posts` en los registros de las últimas 24 horas. No relajar RLS ni cuotas por ese síntoma: explicar el mínimo de 10 caracteres del mensaje y el error específico de sesión/red. El título se deriva automáticamente del testimonio cuando se deja vacío. Confirmar con una publicación de prueba autorizada que la inserción llega al backend y aparece en el feed; un cambio local no modifica la versión ya instalada.
+
+
+## Ajustes de Comunidad, sesión y notificaciones — 27 de diciembre de 2026
+
+- En el modal de publicación de Comunidad, mantener el encabezado con una acción visible «Listo» cuando el teclado esté abierto; el formulario y el CTA deben vivir en un `ScrollView` con `keyboardShouldPersistTaps="handled"` para poder ocultar el teclado y publicar en pantallas pequeñas. El gesto de arrastre también puede descartarlo.
+- El acceso «Ver diagnóstico de iOS» era una herramienta de QA y no debe aparecer en la pantalla de protección para usuarios. Conservar el diagnóstico interno solo si sigue siendo útil para desarrollo; no enlazarlo desde el flujo normal de la app.
+- Ajustes debe volver a Perfil aunque se abra sin historial de navegación; usar un fallback explícito a `/(tabs)/perfil`.
+- Cerrar sesión local no debe quedar bloqueado por la limpieza best-effort de un dispositivo de acompañamiento. Intentar esa limpieza sin esperar su respuesta antes de invalidar la sesión local.
+- El interruptor de push registra permiso y token, pero no envía un ping de prueba. Entrega real necesita un token consentido en la tabla, credenciales APNs/FCM activas y aceptación del proveedor. Un toggle encendido no demuestra que llegó una campaña; verificar el ticket y la recepción en dispositivo físico.
+
+## Verificación de Sign in with Apple — 27 de diciembre de 2026
+
+- El titular compartió una captura de la configuración del proveedor Apple en Supabase de producción: habilitado, Client ID `com.clean4jesus.app`, «Allow users without an email» apagado. Coincide con el bundle iOS y con la capacidad configurada en `app.json`.
+- El flujo móvil es nativo (`expo-apple-authentication` + `signInWithIdToken` con nonce). El campo Supabase «Secret Key (for OAuth)» es para el flujo OAuth iniciado por Supabase; que esté vacío no impide la ruta nativa con ID token. Mantenerlo vacío si no se usa el OAuth web.
+- `supabase/config.toml` representa configuración local y puede dejar `auth.external.apple.enabled = false`; no usar ese valor para inferir el estado de producción. La captura del dashboard es evidencia de la activación de producción. Antes de distribución, aún probar el flujo real en iPhone con el build candidato.
+
+## Candidata TestFlight iOS — 1.4.3 (46)
+
+- Por instrucción del titular, usar iOS `1.4.3 (46)` y runtime `ios-1.4.3-46`, no reutilizar la versión `1.4.1`. Se conserva `buildNumber` creciente 46.
+- Incluir en esta candidata los arreglos de publicación en Comunidad, cierre de sesión, regreso de Ajustes a Perfil, ocultar el enlace de diagnóstico iOS y retirar el texto explicativo de notificaciones, junto con la función nativa de Sign in with Apple ya habilitada en Supabase producción.
+- La carga solicitada es a TestFlight, con `submit_to_testflight=true`; no equivale a enviar el release a revisión pública ni a publicarlo en App Store. Mantener los gates de QA manual pendientes hasta probar el binario en iPhone.

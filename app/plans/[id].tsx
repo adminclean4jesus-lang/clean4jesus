@@ -32,6 +32,10 @@ import { useShieldGate } from "@/features/shield/useShieldGate";
 import { fonts, ThemeColors } from "@/theme";
 import { DevotionalPlanEnrollment } from "@/types/devotionalPlan";
 
+function authorLabel(language: SupportedLanguage) {
+  return ({ es: "Por", en: "By", fr: "Par", pt: "Por" })[language];
+}
+
 export default function DevotionalPlanDetailScreen() {
   const { colors, isDark } = useAppAppearance();
   const { language } = useI18n();
@@ -138,6 +142,19 @@ export default function DevotionalPlanDetailScreen() {
               <Text style={styles.heroTitle}>{resolvedPlan.title}</Text>
               <Text style={styles.heroBody}>{visual.promise}</Text>
               <Text style={styles.heroDescription}>{resolvedPlan.description}</Text>
+              {resolvedPlan.author ? (
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => router.push({ pathname: "/authors/[slug]", params: { slug: resolvedPlan.author!.slug } })}
+                  style={{ alignItems: "center", alignSelf: "flex-start", flexDirection: "row", gap: 6, marginTop: 4 }}
+                >
+                  <MaterialCommunityIcons color={colors.primary} name="account-circle-outline" size={18} />
+                  <Text style={{ color: colors.primary, fontFamily: fonts.bodyMedium, fontSize: 13 }}>
+                    {authorLabel(language)} {resolvedPlan.author.displayName}
+                  </Text>
+                  <MaterialCommunityIcons color={colors.primary} name="arrow-top-right" size={14} />
+                </Pressable>
+              ) : null}
             </View>
             <View style={styles.heroArt}>
               <WordArtwork height={134} motif={visual.motif} tone={visual.tone} width={134} />

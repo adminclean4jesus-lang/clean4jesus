@@ -6,7 +6,7 @@ import { setDevotionalCatalogSnapshot } from "./devotionalCatalogStore";
 
 const pageSize = 24;
 const catalogCacheSchema = 2;
-const detailCacheSchema = 1;
+const detailCacheSchema = 2;
 
 type CatalogCache = { schema: number; fetchedAt: string; plans: DevotionalPlanSummary[]; revision: number };
 type DetailCache = { schema: number; fetchedAt: string; plan: DevotionalPlan; revision: number };
@@ -101,6 +101,17 @@ export async function refreshDevotionalPlanDetail(language: SupportedLanguage, p
   const payload = data as DetailPayload | null;
   if (!payload?.plan) return null;
   if (!isValidPlanDetail(payload.plan) || payload.plan.id !== planId) throw new Error("Invalid devotional plan detail response");
+  try {
+    const { data: author, error: authorError } = await getSupabaseClient().rpc("get_devotional_author_for_plan", { p_plan_id: planId });
+    if (!authorError && author && typeof author === "object" && "slug" in author && "displayName" in author) {
+      const candidate = author as { slug?: unknown; displayName?: unknown };
+      if (typeof candidate.slug === "string" && typeof candidate.displayName === "string") {
+        payload.plan.author = { slug: candidate.slug, displayName: candidate.displayName };
+      }
+    }
+  } catch {
+    // Older cached catalogs can be read before author-profile support rolls out.
+  }
   await setJson<DetailCache>(detailCacheKey(language, planId), {
     fetchedAt: new Date().toISOString(), plan: payload.plan,
     revision: Number.isFinite(payload.revision) ? Number(payload.revision) : 0, schema: detailCacheSchema,

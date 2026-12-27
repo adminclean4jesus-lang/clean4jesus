@@ -232,6 +232,22 @@ export type Database = {
         Args: { p_locale?: string; p_plan_id: string };
         Returns: Json;
       };
+      get_devotional_author_for_plan: {
+        Args: { p_plan_id: string };
+        Returns: Json;
+      };
+      get_devotional_author_page: {
+        Args: { p_slug: string };
+        Returns: Json;
+      };
+      follow_devotional_author: {
+        Args: { p_slug: string };
+        Returns: boolean;
+      };
+      unfollow_devotional_author: {
+        Args: { p_slug: string };
+        Returns: boolean;
+      };
       get_published_devotional_catalog: {
         Args: { p_limit?: number; p_locale?: string; p_offset?: number };
         Returns: Json;

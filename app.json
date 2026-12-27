@@ -3,7 +3,7 @@
     "name": "Clean4Jesus",
     "slug": "clean4jesus",
     "scheme": "clean4jesus",
-    "version": "1.4.1",
+    "version": "1.4.3",
     "runtimeVersion": "1.3.64",
     "updates": {
       "url": "https://u.expo.dev/11080973-79ad-4aa0-8a81-2a8148d732c4",
@@ -30,10 +30,10 @@
     "ios": {
       "appleTeamId": "Z7NA7KP494",
       "usesAppleSignIn": true,
-      "version": "1.4.1",
-      "runtimeVersion": "ios-1.4.1-45",
+      "version": "1.4.3",
+      "runtimeVersion": "ios-1.4.3-46",
       "bundleIdentifier": "com.clean4jesus.app",
-      "buildNumber": "45",
+      "buildNumber": "46",
       "supportsTablet": false,
       "entitlements": {
         "com.apple.developer.family-controls": true,

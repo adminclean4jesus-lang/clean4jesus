@@ -181,7 +181,7 @@ export default function SettingsScreen() {
     <Screen key={preference}>
       <AppHeader
         eyebrow={t(language, "settings.header.eyebrow")}
-        onBack={() => router.back()}
+        onBack={() => router.canGoBack() ? router.back() : router.replace("/(tabs)/perfil")}
         subtitle={t(language, "settings.header.subtitle")}
         title={t(language, "settings.header.title")}
       />
@@ -245,7 +245,6 @@ export default function SettingsScreen() {
 
       {Platform.OS !== "web" ? (
         <SettingsSection
-          hint={flowText(language, "notifications.general.hint")}
           title={flowText(language, "notifications.general.title")}
         >
           <SettingsRow
@@ -415,7 +414,7 @@ function SettingsSection({
   title,
 }: {
   children: React.ReactNode;
-  hint: string;
+  hint?: string;
   title: string;
 }) {
   const { colors } = useAppAppearance();
@@ -424,7 +423,7 @@ function SettingsSection({
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionLabel}>{title}</Text>
-        <Text style={styles.sectionHint}>{hint}</Text>
+        {hint ? <Text style={styles.sectionHint}>{hint}</Text> : null}
       </View>
       <View style={styles.rows}>{children}</View>
     </View>
