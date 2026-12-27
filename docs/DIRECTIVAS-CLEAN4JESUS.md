@@ -3,6 +3,14 @@ Total output lines: 801
 
 # Directivas Clean4Jesus
 
+## Onboarding de límites iOS y registro de notificaciones — 27 de diciembre de 2026
+
+- En el onboarding iOS, después de elegir apps en FamilyActivityPicker, abrir el editor nativo de límite para cada app recién seleccionada. Exigir una elección antes de guardar; ofrecer bloquear o 15–180 minutos en saltos de 15. No heredar silenciosamente los 30 minutos del valor legacy.
+- Apple no permite a Clean4Jesus interceptar Ajustes, revocación de Family Controls ni desinstalación para exigir el PIN de la app. Mantener la verificación de PIN dentro de la app, detectar al volver al primer plano que el permiso se revocó y mostrar estado pausado con recuperación explícita. No prometer que el PIN impide cambios del sistema.
+- La activación push fallaba porque producción no tenía desplegada la Edge Function `general-push-subscription` que invoca el cliente. Desplegarla desde el código de `supabase/functions/general-push-subscription/index.ts`; mantener validación JWT del gateway y la credencial secreta por instalación, y confirmar respuesta desde el endpoint antes de generar el binario. El smoke test con el cliente anon y una solicitud inválida debe responder `400 invalid_subscription`, no revelar ni usar tokens reales.
+- Una función desplegada no demuestra que APNs entregue notificaciones. Probar el registro y una notificación de extremo a extremo en un iPhone TestFlight con consentimiento; validar credenciales push de Expo y los registros en Supabase.
+- La siguiente candidata iOS después de 1.4.3 (46) es 1.4.4 (47), runtime `ios-1.4.4-47`. No incluir cambios Android ajenos en ese commit. TestFlight no equivale a publicación pública.
+
 ## Feedback TestFlight: Comunidad y racha — 23 de diciembre de 2026
 
 - En el feedback inspeccionado de TestFlight para iOS 1.4.1 (43), un tester reportó un crash al salir de Comunidad. Invalidar las solicitudes del feed en el blur/desmontaje y descartar respuestas tardías. Aplicar el mismo cuidado a formularios y gates con operaciones asíncronas.

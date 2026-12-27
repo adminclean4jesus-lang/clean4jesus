@@ -1,5 +1,13 @@
 # Preparación de App Store y TestFlight
 
+## Candidata iOS 1.4.4 (47) — 27 de diciembre de 2026
+
+- La build candidata es 1.4.4 (47), runtime `ios-1.4.4-47`, posterior a 1.4.3 (46). Incluye elección obligatoria de límite por app al terminar el primer selector de Screen Time; opciones cada 15 minutos, desde 15 minutos hasta 3 horas, más la opción de bloquear.
+- La barrera con PIN cubre cambios iniciados dentro de Clean4Jesus. iOS no permite interceptar Ajustes para exigir ese PIN al revocar Screen Time o desinstalar; al volver al primer plano se detecta el permiso revocado y se ofrece recuperación.
+- Producción carecía de la Edge Function `general-push-subscription` requerida por el cliente. Se desplegó en Supabase y el gateway mantiene `verify_jwt=true`; una llamada de prueba sin datos reales respondió `400 invalid_subscription`, confirmando que el endpoint está alcanzable y ejecutando validación.
+- Sigue pendiente una prueba de registro real y entrega APNs/Expo desde un iPhone con consentimiento. No se usaron tokens push de usuarios para el smoke test.
+- No enviar a revisión pública. La carga de esta candidata a TestFlight fue solicitada por el titular y se hará mediante el workflow de GitHub con `submit_to_testflight=true`; verificar procesamiento y grupo TestFlight antes de anunciar disponibilidad.
+
 ## Guideline 4.8 — acceso con Apple para siguiente build
 
 - Apple rechazó 1.4.1 (43) porque la pantalla de acceso ofrecía Google sin una alternativa equivalente de inicio de sesión privado. Se añadió el botón nativo de Apple en el flujo iOS; usa `expo-apple-authentication` y `supabase.auth.signInWithIdToken` con nonce SHA-256.

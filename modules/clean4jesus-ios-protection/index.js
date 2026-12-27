@@ -42,8 +42,8 @@ export function getPerAppLimitSummary() {
   return Clean4JesusIosProtectionModule.getPerAppLimitSummary();
 }
 
-export function presentPerAppLimitEditor(language, allowIncrease = false) {
-  return Clean4JesusIosProtectionModule.presentPerAppLimitEditor(language, allowIncrease);
+export function presentPerAppLimitEditor(language, allowIncrease = false, requireDurationChoice = false) {
+  return Clean4JesusIosProtectionModule.presentPerAppLimitEditor(language, allowIncrease, requireDurationChoice);
 }
 
 export function presentDailyUsageReport(language) {
