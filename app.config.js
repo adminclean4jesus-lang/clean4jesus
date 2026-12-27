@@ -1,12 +1,14 @@
 module.exports = ({ config }) => {
   const isIosProductionBuild = process.env.C4J_IOS_PRODUCTION === "1";
+  const updatesChannel = process.env.C4J_UPDATES_CHANNEL
+    || (isIosProductionBuild ? "ios-production" : "closed-beta");
   const resolvedConfig = {
     ...config,
     updates: {
       ...config.updates,
       requestHeaders: {
         ...config.updates?.requestHeaders,
-        "expo-channel-name": isIosProductionBuild ? "ios-production" : "closed-beta",
+        "expo-channel-name": updatesChannel,
       },
     },
   };

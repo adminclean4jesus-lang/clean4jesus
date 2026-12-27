@@ -107,7 +107,9 @@ private struct PerAppLimitEditorScreen: View {
 
   private func allowedOptions(for rule: StoredApplicationLimit) -> [Int] {
     if allowIncrease { return requireDurationChoice ? [-1] + options : options }
-    guard let original = originalRules.first(where: { $0.id == rule.id }) else { return [0] }
+    guard let original = originalRules.first(where: { $0.id == rule.id }), original.minutes >= 0 else {
+      return requireDurationChoice ? [-1] + options : options
+    }
     let limited = options.filter { $0 <= original.minutes }
     return requireDurationChoice ? [-1] + limited : limited
   }
@@ -304,8 +306,12 @@ public class Clean4JesusIosProtectionModule: Module {
           let selection = self.loadSelection()
           let selected = !selection.applicationTokens.isEmpty ||
             !selection.categoryTokens.isEmpty || !selection.webDomainTokens.isEmpty
+          let perAppRules = self.synchronizedPerAppLimits(for: selection)
+          let perAppLimitsComplete = selection.applicationTokens.allSatisfy { token in
+            perAppRules.contains(where: { $0.token == token && $0.minutes >= 0 })
+          }
           var expectedEvents: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
-          for rule in self.synchronizedPerAppLimits(for: selection) where rule.enabled && rule.minutes > 0 {
+          for rule in perAppRules where rule.enabled && rule.minutes > 0 {
             let name = DeviceActivityEvent.Name("clean4jesus.app-limit.\(rule.id.uuidString)")
             expectedEvents[name] = self.makePerAppLimitEvent(token: rule.token, minutes: rule.minutes)
           }
@@ -319,7 +325,7 @@ public class Clean4JesusIosProtectionModule: Module {
           let domainsReady = self.settingsStore.shield.webDomains ==
             (selection.webDomainTokens.isEmpty ? nil : selection.webDomainTokens)
           let filterReady = self.settingsStore.webContent.blockedByFilter == .auto()
-          isEnabled = configured && selected && monitoringReady && categoriesReady && domainsReady && filterReady
+          isEnabled = configured && selected && perAppLimitsComplete && monitoringReady && categoriesReady && domainsReady && filterReady
           statusString = isEnabled ? "protection_active" : configured ? "protection_limited" : "permission_granted"
         } else if authStatus == .denied {
           statusString = "permission_denied"
@@ -343,10 +349,10 @@ public class Clean4JesusIosProtectionModule: Module {
 
     AsyncFunction("getPerAppLimitSummary") { () -> [String: Any] in
       let selection = self.loadSelection()
-      let rules = self.loadPerAppLimits().filter { selection.applicationTokens.contains($0.token) }
+        let rules = self.loadPerAppLimits().filter { selection.applicationTokens.contains($0.token) }
       return [
         "applications": selection.applicationTokens.count,
-        "configuredApplications": rules.filter { $0.enabled }.count,
+        "configuredApplications": rules.filter { $0.enabled && $0.minutes >= 0 }.count,
         "hasUserConfiguredLimits": self.hasUserConfiguredPerAppLimits()
       ]
     }.runOnQueue(.main)
@@ -371,13 +377,14 @@ public class Clean4JesusIosProtectionModule: Module {
           return
         }
 
-        let originalRules = self.synchronizedPerAppLimits(for: selection)
+        let originalRules = self.loadPerAppLimits().filter { selection.applicationTokens.contains($0.token) }
+        let synchronizedRules = self.synchronizedPerAppLimits(for: selection)
         let storedRules = self.loadPerAppLimits()
         let editorRules: [StoredApplicationLimit]
         if requireDurationChoice {
           let firstSetup = allowIncrease && !self.hasUserConfiguredPerAppLimits()
-          editorRules = originalRules.map { rule in
-            if firstSetup || !storedRules.contains(where: { $0.token == rule.token }) {
+          editorRules = synchronizedRules.map { rule in
+            if firstSetup || rule.minutes < 0 || !storedRules.contains(where: { $0.token == rule.token }) {
               return StoredApplicationLimit(id: rule.id, token: rule.token, minutes: -1, enabled: true)
             }
             return rule
@@ -402,7 +409,7 @@ public class Clean4JesusIosProtectionModule: Module {
               return
             }
             if !allowIncrease && (rules.contains(where: { rule in
-              guard let original = originalRules.first(where: { $0.id == rule.id }) else { return rule.minutes > 0 || !rule.enabled }
+              guard let original = originalRules.first(where: { $0.id == rule.id }), original.minutes >= 0 else { return false }
               return rule.minutes > original.minutes || (original.enabled && !rule.enabled)
             }) || originalRules.contains(where: { original in
               original.enabled && !rules.contains(where: { $0.id == original.id })
@@ -421,7 +428,7 @@ public class Clean4JesusIosProtectionModule: Module {
               }
               promise.resolve([
                 "applications": selection.applicationTokens.count,
-                "configuredApplications": rules.filter { $0.enabled }.count,
+                "configuredApplications": rules.filter { $0.enabled && $0.minutes >= 0 }.count,
                 "hasUserConfiguredLimits": true
               ])
             } catch {
@@ -665,13 +672,11 @@ public class Clean4JesusIosProtectionModule: Module {
 
   private func synchronizedPerAppLimits(for selection: FamilyActivitySelection) -> [StoredApplicationLimit] {
     let existing = loadPerAppLimits()
-    let storedLegacyLimit = userDefaults?.integer(forKey: "dailyLimitMinutes") ?? 0
-    let legacyLimit = storedLegacyLimit > 0 ? storedLegacyLimit : 30
     return selection.applicationTokens.map { token in
       if let rule = existing.first(where: { $0.token == token }) {
         return rule
       }
-      return StoredApplicationLimit(id: UUID(), token: token, minutes: legacyLimit, enabled: true)
+      return StoredApplicationLimit(id: UUID(), token: token, minutes: -1, enabled: false)
     }
   }
 

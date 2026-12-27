@@ -25,7 +25,7 @@ const initialState: SubscriptionState = {
   pendingRevocation: false,
 };
 
-type GeneralPushSetupErrorCode = "permission_denied" | "project_id_missing" | "device_token_unavailable" | "subscription_unavailable";
+type GeneralPushSetupErrorCode = "permission_denied" | "project_id_missing" | "device_token_unavailable" | "subscription_unavailable" | "service_auth_failed" | "service_rejected" | "service_unavailable";
 
 export class GeneralPushSetupError extends Error {
   constructor(readonly code: GeneralPushSetupErrorCode) {
@@ -42,24 +42,36 @@ export function getGeneralPushSetupErrorMessage(error: unknown, language: Suppor
       project_id_missing: "La configuración de notificaciones de esta versión está incompleta. Instala una versión actualizada.",
       device_token_unavailable: "iOS no pudo registrar las notificaciones push. Revisa la conexión del iPhone y vuelve a intentarlo.",
       subscription_unavailable: "No se pudo registrar este iPhone en el servicio de notificaciones. Revisa la conexión y vuelve a intentarlo.",
+      service_auth_failed: "El servicio de notificaciones rechazó la conexión. Inténtalo de nuevo más tarde.",
+      service_rejected: "El servicio no pudo guardar el registro de este iPhone. Inténtalo de nuevo.",
+      service_unavailable: "El servicio de notificaciones no está disponible. Inténtalo de nuevo más tarde.",
     },
     en: {
       permission_denied: "Allow Clean4Jesus notifications in iPhone Settings, then try again.",
       project_id_missing: "This version is missing notification configuration. Install an updated version.",
       device_token_unavailable: "iOS could not register push notifications. Check the iPhone connection and try again.",
       subscription_unavailable: "This iPhone could not be registered for notifications. Check the connection and try again.",
+      service_auth_failed: "The notification service rejected the connection. Please try again later.",
+      service_rejected: "The service could not save this iPhone registration. Please try again.",
+      service_unavailable: "The notification service is unavailable. Please try again later.",
     },
     fr: {
       permission_denied: "Autorisez les notifications Clean4Jesus dans les réglages de l’iPhone, puis réessayez.",
       project_id_missing: "La configuration des notifications de cette version est incomplète. Installez une version mise à jour.",
       device_token_unavailable: "iOS n’a pas pu enregistrer les notifications push. Vérifiez la connexion de l’iPhone puis réessayez.",
       subscription_unavailable: "Cet iPhone n’a pas pu être enregistré pour les notifications. Vérifiez la connexion puis réessayez.",
+      service_auth_failed: "Le service de notification a refusé la connexion. Réessayez plus tard.",
+      service_rejected: "Le service n’a pas pu enregistrer cet iPhone. Réessayez.",
+      service_unavailable: "Le service de notification est indisponible. Réessayez plus tard.",
     },
     pt: {
       permission_denied: "Permita as notificações do Clean4Jesus nos Ajustes do iPhone e tente novamente.",
       project_id_missing: "Esta versão está sem a configuração de notificações. Instale uma versão atualizada.",
       device_token_unavailable: "O iOS não conseguiu registrar as notificações push. Verifique a conexão do iPhone e tente novamente.",
       subscription_unavailable: "Não foi possível registrar este iPhone para notificações. Verifique a conexão e tente novamente.",
+      service_auth_failed: "O serviço de notificações rejeitou a conexão. Tente novamente mais tarde.",
+      service_rejected: "O serviço não conseguiu salvar o registro deste iPhone. Tente novamente.",
+      service_unavailable: "O serviço de notificações está indisponível. Tente novamente mais tarde.",
     },
   }[language];
   return copy[code];
@@ -146,7 +158,18 @@ async function registerRemoteSubscription(consentedAt: string, language: Support
       token,
     },
   });
-  if (error) throw new GeneralPushSetupError("subscription_unavailable");
+  if (error) throw new GeneralPushSetupError(classifySubscriptionError(error));
+}
+
+function classifySubscriptionError(error: unknown): GeneralPushSetupErrorCode {
+  const context = error && typeof error === "object" && "context" in error
+    ? (error as { context?: unknown }).context
+    : undefined;
+  const status = context instanceof Response ? context.status : undefined;
+  if (status === 401 || status === 403) return "service_auth_failed";
+  if (status !== undefined && status >= 500) return "service_unavailable";
+  if (status !== undefined && status >= 400) return "service_rejected";
+  return "subscription_unavailable";
 }
 
 async function revokeRemoteSubscription() {

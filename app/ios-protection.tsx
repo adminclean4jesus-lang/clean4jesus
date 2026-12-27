@@ -98,7 +98,7 @@ export default function IosProtectionScreen() {
     return () => subscription.remove();
   }, [loadStatus]);
 
-  async function openPerAppLimitEditor(allowIncrease = false, requireDurationChoice = false) {
+  async function openPerAppLimitEditor(allowIncrease = false, requireDurationChoice = false): Promise<boolean> {
     try {
       const summary = await iosProtectionService.presentPerAppLimitEditor(
         language,
@@ -108,7 +108,7 @@ export default function IosProtectionScreen() {
       setLimitSummary(summary);
       await loadStatus();
 
-      if (await hasPin()) return;
+      if (await hasPin()) return true;
       Alert.alert(copy.guardianSetupTitle, copy.guardianSetupBody, [
         {
           text: copy.createGuardianPin,
@@ -121,6 +121,7 @@ export default function IosProtectionScreen() {
       if (!message.toLowerCase().includes("cancel")) {
         Alert.alert(copy.limitErrorTitle, message);
       }
+      return false;
     }
   }
 
@@ -146,7 +147,15 @@ export default function IosProtectionScreen() {
     try {
       const summary = await iosProtectionService.presentFamilyActivityPicker(language);
       setSelection(summary);
-      setLimitSummary(await iosProtectionService.getPerAppLimitSummary());
+      const limits = await iosProtectionService.getPerAppLimitSummary();
+      setLimitSummary(limits);
+      if (limits.applications > limits.configuredApplications) {
+        const saved = await openPerAppLimitEditor(!limits.hasUserConfiguredLimits, true);
+        if (!saved) {
+          await loadStatus();
+          return;
+        }
+      }
       await loadStatus();
       Alert.alert(copy.selectionSaved, copy.selectionSavedBody);
     } catch {
@@ -191,6 +200,13 @@ export default function IosProtectionScreen() {
     }
 
     try {
+      if (limitSummary.applications > 0 && (
+        !limitSummary.hasUserConfiguredLimits ||
+        limitSummary.applications > limitSummary.configuredApplications
+      )) {
+        const saved = await openPerAppLimitEditor(!limitSummary.hasUserConfiguredLimits, true);
+        if (!saved) return;
+      }
       const configured = await iosProtectionService.configureProtection({
         blockCategories: ["adult"],
         blockWebDomains: [],
