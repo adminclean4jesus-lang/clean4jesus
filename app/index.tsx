@@ -141,12 +141,24 @@ function IosGateScreen() {
 
       // Authorization alone does not block anything. Apple requires an explicit
       // FamilyActivitySelection before ManagedSettings can apply a shield.
-      const selection = await iosProtectionService.getSelectionSummary();
+      let selection = await iosProtectionService.getSelectionSummary();
       if (
         selection.applications + selection.categories + selection.webDomains ===
         0
       ) {
-        await iosProtectionService.presentFamilyActivityPicker(language);
+        selection = await iosProtectionService.presentFamilyActivityPicker(language);
+      }
+      const limits = await iosProtectionService.getPerAppLimitSummary();
+      const needsPerAppSetup = limits.applications > 0 && (
+        !limits.hasUserConfiguredLimits ||
+        limits.applications > limits.configuredApplications
+      );
+      if (needsPerAppSetup) {
+        await iosProtectionService.presentPerAppLimitEditor(
+          language,
+          !limits.hasUserConfiguredLimits,
+          true,
+        );
       }
 
       const configured = await iosProtectionService.configureProtection({

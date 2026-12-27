@@ -8,9 +8,10 @@ import { PERSISTENT_TAB_BAR_HEIGHT } from "@/components/PersistentTabBar";
 
 type ScreenProps = PropsWithChildren<{
   scroll?: boolean;
+  keyboardAware?: boolean;
 }>;
 
-export function Screen({ children, scroll = true }: ScreenProps) {
+export function Screen({ children, scroll = true, keyboardAware = false }: ScreenProps) {
   const segments = useSegments();
   const { colors } = useAppAppearance();
   const insets = useSafeAreaInsets();
@@ -24,7 +25,13 @@ export function Screen({ children, scroll = true }: ScreenProps) {
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={edges}>
       {scroll ? (
-        <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottomPadding, paddingHorizontal: width >= 768 ? 32 : 24 }]} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          automaticallyAdjustKeyboardInsets={keyboardAware}
+          contentContainerStyle={[styles.content, { paddingBottom: bottomPadding, paddingHorizontal: width >= 768 ? 32 : 24 }]}
+          keyboardDismissMode={keyboardAware ? "interactive" : "none"}
+          keyboardShouldPersistTaps={keyboardAware ? "handled" : "never"}
+          showsVerticalScrollIndicator={false}
+        >
           {children}
         </ScrollView>
       ) : (

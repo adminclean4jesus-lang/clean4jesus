@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from "@/components/MaterialCommunityIcon";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -20,9 +20,9 @@ import {
   setPrayerSupport,
   type CommunityPost,
 } from "@/features/community/communityService";
-import { emptyHabitState, getHabits } from "@/features/habits/habitService";
 import { useShieldGate } from "@/features/shield/useShieldGate";
 import { useI18n } from "@/features/i18n/I18nProvider";
+import { getRefugeDashboardText } from "@/features/i18n/refugeDashboardText";
 import { formatCommunitySecondaryText, getCommunitySecondaryText } from "@/features/i18n/communitySecondaryText";
 import { languageLocale } from "@/features/i18n/flowText";
 import { uiText } from "@/features/i18n/uiText";
@@ -34,13 +34,14 @@ import type { CommunityPostKind, CommunityReportReason } from "@/types/database"
 type FeedFilter = "all" | CommunityPostKind;
 
 export default function CommunityScreen() {
+  const router = useRouter();
   const { colors } = useAppAppearance();
   const { language } = useI18n();
   const copy = getCommunitySecondaryText(language);
+  const refugeCopy = getRefugeDashboardText(language);
   const styles = useCommunityStyles();
   const { checked } = useShieldGate();
   const { error: authError, refresh: refreshAuth, status, user } = useAuth();
-  const [cleanStreak, setCleanStreak] = useState(0);
   const [filter, setFilter] = useState<FeedFilter>("all");
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [loadingFeed, setLoadingFeed] = useState(false);
@@ -52,10 +53,6 @@ export default function CommunityScreen() {
   const [submittingReport, setSubmittingReport] = useState(false);
   const feedRequestId = useRef(0);
   const prayerRequests = useRef(new Set<string>());
-
-  useEffect(() => {
-    void getHabits().then((state) => setCleanStreak(state.cleanStreak)).catch(() => setCleanStreak(emptyHabitState.cleanStreak));
-  }, []);
 
   const refreshFeed = useCallback(async () => {
     if (!user) return;
@@ -77,6 +74,9 @@ export default function CommunityScreen() {
   useFocusEffect(
     useCallback(() => {
       if (status === "authenticated") void refreshFeed();
+      return () => {
+        feedRequestId.current += 1;
+      };
     }, [refreshFeed, status]),
   );
 
@@ -187,7 +187,6 @@ export default function CommunityScreen() {
 
         <InfoCard style={styles.heroCard} tone="light">
           <Text style={styles.sectionEyebrow}>{uiText(language, "community.pulse")}</Text>
-          <Text style={styles.heroTitle}>{uiText(language, "community.pulseTitle", { days: cleanStreak })}</Text>
           <Text style={styles.heroBody}>{uiText(language, "community.pulseBody")}</Text>
           <View style={styles.metricRow}>
             <Metric icon="hands-pray" label={uiText(language, "community.requests")} value={metrics.requests} />
@@ -200,6 +199,7 @@ export default function CommunityScreen() {
           <Text style={styles.sectionEyebrow}>{uiText(language, "community.share")}</Text>
           <QuickAction icon="hands-pray" label={uiText(language, "community.askPrayer")} onPress={() => openComposer("prayer")} />
           <QuickAction icon="message-text-outline" label={uiText(language, "community.shareTestimony")} onPress={() => openComposer("testimony")} />
+          <QuickAction icon="account-heart-outline" label={refugeCopy.accountabilityTitle} onPress={() => router.push("/trusted-person")} />
         </InfoCard>
 
         <View style={styles.filterRow} testID="community-filters">

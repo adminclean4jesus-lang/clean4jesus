@@ -60,22 +60,23 @@ private struct PerAppEditorCopy {
   let help: String
   let apps: String
   let dailyTime: String
-  let block: String
+  let blocked: String
   let categories: String
   let categoriesHelp: String
   let privacy: String
   let cancel: String
   let save: String
+  let chooseTime: String
 
   static func forLanguage(_ requestedLanguage: String) -> PerAppEditorCopy {
     let language = requestedLanguage.isEmpty
       ? (Locale.preferredLanguages.first?.split(separator: "-").first.map(String.init) ?? "es")
       : requestedLanguage
     switch language {
-    case "en": return .init(title: "Limits per app", help: "Choose a different time for each app. Usage resets every day.", apps: "Selected apps", dailyTime: "Daily time", block: "Block", categories: "Categories and sites", categoriesHelp: "For different times, choose apps one by one. Categories and sites do not receive an individual limit.", privacy: "Apple keeps your selections private. Clean4Jesus does not send this information.", cancel: "Cancel", save: "Save")
-    case "fr": return .init(title: "Limites par app", help: "Choisissez un temps différent pour chaque app. L’usage est réinitialisé chaque jour.", apps: "Apps choisies", dailyTime: "Temps quotidien", block: "Bloquer", categories: "Catégories et sites", categoriesHelp: "Pour des temps différents, choisissez les apps une par une. Les catégories et sites n’ont pas de limite individuelle.", privacy: "Apple garde vos sélections privées. Clean4Jesus n’envoie pas ces informations.", cancel: "Annuler", save: "Enregistrer")
-    case "pt": return .init(title: "Limites por app", help: "Escolha um tempo diferente para cada app. O uso reinicia todos os dias.", apps: "Apps escolhidos", dailyTime: "Tempo diário", block: "Bloquear", categories: "Categorias e sites", categoriesHelp: "Para tempos diferentes, escolha os apps um a um. Categorias e sites não recebem limite individual.", privacy: "A Apple mantém suas seleções privadas. O Clean4Jesus não envia essas informações.", cancel: "Cancelar", save: "Salvar")
-    default: return .init(title: "Límites por aplicación", help: "Elige un tiempo distinto para cada app. El uso se reinicia cada día.", apps: "Apps elegidas", dailyTime: "Tiempo diario", block: "Bloquear", categories: "Categorías y sitios", categoriesHelp: "Para usar tiempos distintos, elige las apps una por una. Las categorías y sitios no reciben un límite individual.", privacy: "Apple mantiene privadas tus selecciones. Clean4Jesus no envía esta información.", cancel: "Cancelar", save: "Guardar")
+    case "en": return .init(title: "Limits per app", help: "Choose a different time for each app. Usage resets every day.", apps: "Selected apps", dailyTime: "Daily time", blocked: "Block", categories: "Categories and sites", categoriesHelp: "For different times, choose apps one by one. Categories and sites do not receive an individual limit.", privacy: "Apple keeps your selections private. Clean4Jesus does not send this information.", cancel: "Cancel", save: "Save", chooseTime: "Choose time")
+    case "fr": return .init(title: "Limites par app", help: "Choisissez un temps différent pour chaque app. L’usage est réinitialisé chaque jour.", apps: "Apps choisies", dailyTime: "Temps quotidien", blocked: "Bloquer", categories: "Catégories et sites", categoriesHelp: "Pour des temps différents, choisissez les apps une par une. Les catégories et sites n’ont pas de limite individuelle.", privacy: "Apple garde vos sélections privées. Clean4Jesus n’envoie pas ces informations.", cancel: "Annuler", save: "Enregistrer", chooseTime: "Choisir une durée")
+    case "pt": return .init(title: "Limites por app", help: "Escolha um tempo diferente para cada app. O uso reinicia todos os dias.", apps: "Apps escolhidos", dailyTime: "Tempo diário", blocked: "Bloquear", categories: "Categorias e sites", categoriesHelp: "Para tempos diferentes, escolha os apps um a um. Categorias e sites não recebem limite individual.", privacy: "A Apple mantém suas seleções privadas. O Clean4Jesus não envia essas informações.", cancel: "Cancelar", save: "Salvar", chooseTime: "Escolha um tempo")
+    default: return .init(title: "Límites por aplicación", help: "Elige un tiempo distinto para cada app. El uso se reinicia cada día.", apps: "Apps elegidas", dailyTime: "Tiempo diario", blocked: "Bloquear", categories: "Categorías y sitios", categoriesHelp: "Para usar tiempos distintos, elige las apps una por una. Las categorías y sitios no reciben un límite individual.", privacy: "Apple mantiene privadas tus selecciones. Clean4Jesus no envía esta información.", cancel: "Cancelar", save: "Guardar", chooseTime: "Elige un tiempo")
     }
   }
 }
@@ -89,15 +90,28 @@ private struct PerAppLimitEditorScreen: View {
   let webDomainCount: Int
   let originalRules: [StoredApplicationLimit]
   let allowIncrease: Bool
+  let requireDurationChoice: Bool
   let onCancel: () -> Void
   let onSave: ([StoredApplicationLimit]) -> Void
-  private let options = [0, 15, 30, 60, 120]
+  private let options = [0] + Array(stride(from: 15, through: 180, by: 15))
   private var copy: PerAppEditorCopy { .forLanguage(language) }
 
+  private func formattedDuration(_ minutes: Int) -> String {
+    let hours = minutes / 60
+    let remainingMinutes = minutes % 60
+    let hourUnit = language == "en" ? "hr" : "h"
+    guard hours > 0 else { return "\(minutes) min" }
+    guard remainingMinutes > 0 else { return "\(hours) \(hourUnit)" }
+    return "\(hours) \(hourUnit) \(remainingMinutes) min"
+  }
+
   private func allowedOptions(for rule: StoredApplicationLimit) -> [Int] {
-    if allowIncrease { return options }
-    guard let original = originalRules.first(where: { $0.id == rule.id }) else { return [0] }
-    return options.filter { $0 <= original.minutes }
+    if allowIncrease { return requireDurationChoice ? [-1] + options : options }
+    guard let original = originalRules.first(where: { $0.id == rule.id }), original.minutes >= 0 else {
+      return requireDurationChoice ? [-1] + options : options
+    }
+    let limited = options.filter { $0 <= original.minutes }
+    return requireDurationChoice ? [-1] + limited : limited
   }
 
   var body: some View {
@@ -116,7 +130,7 @@ private struct PerAppLimitEditorScreen: View {
                 .font(.headline)
               Picker(copy.dailyTime, selection: $rule.minutes) {
                 ForEach(allowedOptions(for: rule), id: \.self) { minutes in
-                  Text(minutes == 0 ? copy.block : "\(minutes) min").tag(minutes)
+                  Text(minutes == -1 ? copy.chooseTime : minutes == 0 ? copy.blocked : formattedDuration(minutes)).tag(minutes)
                 }
               }
               .pickerStyle(.menu)
@@ -153,7 +167,7 @@ private struct PerAppLimitEditorScreen: View {
             onSave(rules)
             dismiss()
           }
-          .disabled(rules.isEmpty)
+          .disabled(rules.isEmpty || rules.contains(where: { $0.minutes < 0 }))
         }
       }
     }
@@ -292,8 +306,12 @@ public class Clean4JesusIosProtectionModule: Module {
           let selection = self.loadSelection()
           let selected = !selection.applicationTokens.isEmpty ||
             !selection.categoryTokens.isEmpty || !selection.webDomainTokens.isEmpty
+          let perAppRules = self.synchronizedPerAppLimits(for: selection)
+          let perAppLimitsComplete = selection.applicationTokens.allSatisfy { token in
+            perAppRules.contains(where: { $0.token == token && $0.minutes >= 0 })
+          }
           var expectedEvents: [DeviceActivityEvent.Name: DeviceActivityEvent] = [:]
-          for rule in self.synchronizedPerAppLimits(for: selection) where rule.enabled && rule.minutes > 0 {
+          for rule in perAppRules where rule.enabled && rule.minutes > 0 {
             let name = DeviceActivityEvent.Name("clean4jesus.app-limit.\(rule.id.uuidString)")
             expectedEvents[name] = self.makePerAppLimitEvent(token: rule.token, minutes: rule.minutes)
           }
@@ -307,12 +325,7 @@ public class Clean4JesusIosProtectionModule: Module {
           let domainsReady = self.settingsStore.shield.webDomains ==
             (selection.webDomainTokens.isEmpty ? nil : selection.webDomainTokens)
           let filterReady = self.settingsStore.webContent.blockedByFilter == .auto()
-          let immediateBlocks = Set(self.synchronizedPerAppLimits(for: selection)
-            .filter { $0.enabled && $0.minutes == 0 }
-            .map(\.token))
-          let immediateBlocksReady = immediateBlocks.isEmpty ||
-            (self.settingsStore.shield.applications?.isSuperset(of: immediateBlocks) == true)
-          isEnabled = configured && selected && monitoringReady && categoriesReady && domainsReady && filterReady && immediateBlocksReady
+          isEnabled = configured && selected && perAppLimitsComplete && monitoringReady && categoriesReady && domainsReady && filterReady
           statusString = isEnabled ? "protection_active" : configured ? "protection_limited" : "permission_granted"
         } else if authStatus == .denied {
           statusString = "permission_denied"
@@ -336,15 +349,15 @@ public class Clean4JesusIosProtectionModule: Module {
 
     AsyncFunction("getPerAppLimitSummary") { () -> [String: Any] in
       let selection = self.loadSelection()
-      let rules = self.loadPerAppLimits().filter { selection.applicationTokens.contains($0.token) }
+        let rules = self.loadPerAppLimits().filter { selection.applicationTokens.contains($0.token) }
       return [
         "applications": selection.applicationTokens.count,
-        "configuredApplications": rules.filter { $0.enabled }.count,
+        "configuredApplications": rules.filter { $0.enabled && $0.minutes >= 0 }.count,
         "hasUserConfiguredLimits": self.hasUserConfiguredPerAppLimits()
       ]
     }.runOnQueue(.main)
 
-    AsyncFunction("presentPerAppLimitEditor") { (language: String, allowIncrease: Bool, promise: Promise) in
+    AsyncFunction("presentPerAppLimitEditor") { (language: String, allowIncrease: Bool, requireDurationChoice: Bool, promise: Promise) in
       DispatchQueue.main.async {
         guard #available(iOS 16.0, *) else {
           promise.reject("ERR_IOS_VERSION", "Los límites por aplicación requieren iOS 16 o posterior.")
@@ -364,18 +377,39 @@ public class Clean4JesusIosProtectionModule: Module {
           return
         }
 
-        let originalRules = self.synchronizedPerAppLimits(for: selection)
+        let originalRules = self.loadPerAppLimits().filter { selection.applicationTokens.contains($0.token) }
+        let synchronizedRules = self.synchronizedPerAppLimits(for: selection)
+        let storedRules = self.loadPerAppLimits()
+        let editorRules: [StoredApplicationLimit]
+        if requireDurationChoice {
+          let firstSetup = allowIncrease && !self.hasUserConfiguredPerAppLimits()
+          editorRules = synchronizedRules.map { rule in
+            if firstSetup || rule.minutes < 0 || !storedRules.contains(where: { $0.token == rule.token }) {
+              return StoredApplicationLimit(id: rule.id, token: rule.token, minutes: -1, enabled: true)
+            }
+            return rule
+          }
+        } else {
+          editorRules = originalRules
+        }
         let editor = PerAppLimitEditorScreen(
-          rules: originalRules,
+          rules: editorRules,
           language: language,
           categoryCount: selection.categoryTokens.count,
           webDomainCount: selection.webDomainTokens.count,
           originalRules: originalRules,
           allowIncrease: allowIncrease,
+          requireDurationChoice: requireDurationChoice,
           onCancel: { promise.reject("ERR_LIMIT_EDITOR_CANCELLED", "Configuración cancelada.") },
           onSave: { rules in
+            guard rules.allSatisfy({
+              $0.minutes == 0 || ((15...180).contains($0.minutes) && $0.minutes.isMultiple(of: 15))
+            }) else {
+              promise.reject("ERR_LIMIT_DURATION_REQUIRED", "Elige un tiempo entre 15 minutos y 3 horas para cada app.")
+              return
+            }
             if !allowIncrease && (rules.contains(where: { rule in
-              guard let original = originalRules.first(where: { $0.id == rule.id }) else { return rule.minutes > 0 || !rule.enabled }
+              guard let original = originalRules.first(where: { $0.id == rule.id }), original.minutes >= 0 else { return false }
               return rule.minutes > original.minutes || (original.enabled && !rule.enabled)
             }) || originalRules.contains(where: { original in
               original.enabled && !rules.contains(where: { $0.id == original.id })
@@ -389,13 +423,12 @@ public class Clean4JesusIosProtectionModule: Module {
               self.userDefaults?.set(true, forKey: self.perAppLimitsConfiguredKey)
               if self.userDefaults?.bool(forKey: "shieldEnabled") == true {
                 try self.startPerAppLimitMonitoring(rules: rules)
-                self.settingsStore.shield.applications = nil
-                self.applyImmediateAppBlocks(rules)
+                self.applyApplicationShields(rules)
                 self.userDefaults?.set(Date().timeIntervalSince1970, forKey: "lastConfigTimestamp")
               }
               promise.resolve([
                 "applications": selection.applicationTokens.count,
-                "configuredApplications": rules.filter { $0.enabled }.count,
+                "configuredApplications": rules.filter { $0.enabled && $0.minutes >= 0 }.count,
                 "hasUserConfiguredLimits": true
               ])
             } catch {
@@ -470,7 +503,7 @@ public class Clean4JesusIosProtectionModule: Module {
                 try self.startPerAppLimitMonitoring(rules: rules)
                 self.settingsStore.clearAllSettings()
                 self.applyNonApplicationShield(selection)
-                self.applyImmediateAppBlocks(rules)
+                self.applyApplicationShields(rules)
               }
               try self.saveSelection(selection)
               if wasEnabled {
@@ -510,7 +543,7 @@ public class Clean4JesusIosProtectionModule: Module {
         try self.startPerAppLimitMonitoring(rules: rules)
         self.settingsStore.clearAllSettings()
         self.applyNonApplicationShield(selection)
-        self.applyImmediateAppBlocks(rules)
+        self.applyApplicationShields(rules)
       } catch {
         self.activityCenter.stopMonitoring([self.dailyActivityName])
         self.settingsStore.clearAllSettings()
@@ -552,7 +585,7 @@ public class Clean4JesusIosProtectionModule: Module {
         try self.startPerAppLimitMonitoring(rules: rules)
         self.settingsStore.clearAllSettings()
         self.applyNonApplicationShield(selection)
-        self.applyImmediateAppBlocks(rules)
+        self.applyApplicationShields(rules)
       } catch {
         self.activityCenter.stopMonitoring([self.dailyActivityName])
         self.settingsStore.clearAllSettings()
@@ -608,11 +641,9 @@ public class Clean4JesusIosProtectionModule: Module {
     self.settingsStore.webContent.blockedByFilter = .auto()
   }
 
-  private func applyImmediateAppBlocks(_ rules: [StoredApplicationLimit]) {
-    let blocked = Set(rules
-      .filter { $0.enabled && $0.minutes == 0 }
-      .map(\.token))
-    self.settingsStore.shield.applications = blocked.isEmpty ? nil : blocked
+  private func applyApplicationShields(_ rules: [StoredApplicationLimit]) {
+    let blockedTokens = Set(rules.filter { $0.enabled && $0.minutes == 0 }.map(\.token))
+    self.settingsStore.shield.applications = blockedTokens.isEmpty ? nil : blockedTokens
   }
 
   private func loadPerAppLimits() -> [StoredApplicationLimit] {
@@ -634,23 +665,18 @@ public class Clean4JesusIosProtectionModule: Module {
 
   private func hasUserConfiguredPerAppLimits() -> Bool {
     guard let defaults = userDefaults else { return false }
-    if defaults.object(forKey: perAppLimitsConfiguredKey) != nil {
-      return defaults.bool(forKey: perAppLimitsConfiguredKey)
-    }
-    // Releases before this marker already exposed rules to the user. Keep their
-    // existing settings protected on upgrade rather than silently allowing edits.
-    return !loadPerAppLimits().isEmpty
+    // A stored rule can be a legacy 30-minute default. Only the marker written
+    // after saving the native duration picker proves that the person chose it.
+    return defaults.bool(forKey: perAppLimitsConfiguredKey)
   }
 
   private func synchronizedPerAppLimits(for selection: FamilyActivitySelection) -> [StoredApplicationLimit] {
     let existing = loadPerAppLimits()
-    let storedLegacyLimit = userDefaults?.integer(forKey: "dailyLimitMinutes") ?? 0
-    let legacyLimit = storedLegacyLimit > 0 ? storedLegacyLimit : 30
     return selection.applicationTokens.map { token in
       if let rule = existing.first(where: { $0.token == token }) {
         return rule
       }
-      return StoredApplicationLimit(id: UUID(), token: token, minutes: legacyLimit, enabled: true)
+      return StoredApplicationLimit(id: UUID(), token: token, minutes: -1, enabled: false)
     }
   }
 

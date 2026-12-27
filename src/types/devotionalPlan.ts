@@ -16,7 +16,26 @@ export type DevotionalPlan = {
   description: string;
   tone: "primary" | "accent" | "success";
   icon: string;
+  author?: { slug: string; displayName: string } | null;
   days: DevotionalPlanDay[];
+};
+
+export type DevotionalAuthorPlan = {
+  id: string;
+  title: string;
+  subtitle: string;
+  dayCount: number;
+};
+
+export type DevotionalAuthorPage = {
+  slug: string;
+  displayName: string;
+  bio: string;
+  devotionalCount: number;
+  followerCount: number;
+  isFollowing: boolean;
+  isSelf: boolean;
+  plans: DevotionalAuthorPlan[];
 };
 
 export type DevotionalPlanDayTitle = Pick<DevotionalPlanDay, "day" | "title">;

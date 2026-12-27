@@ -17,6 +17,7 @@ export const LEGAL_URLS = {
 export type LegalConsentSource =
   | "email_signin"
   | "email_signup"
+  | "apple_signin"
   | "google_oauth"
   | "reconsent";
 

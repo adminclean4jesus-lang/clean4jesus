@@ -1,4 +1,6 @@
 import * as Linking from "expo-linking";
+import * as AppleAuthentication from "expo-apple-authentication";
+import * as Crypto from "expo-crypto";
 import * as WebBrowser from "expo-web-browser";
 
 import { authCallbackUrl } from "@/features/auth/authRedirect";
@@ -61,6 +63,63 @@ export async function signInWithGoogle(language: SupportedLanguage) {
   // Legal acceptance is recorded as a best-effort audit event. A transient
   // failure must never turn a completed Google session into a false error.
   void recordLegalAcceptance(language, "google_oauth").catch(() => undefined);
+  return { cancelled: false };
+}
+
+export async function signInWithApple(language: SupportedLanguage) {
+  if (!(await AppleAuthentication.isAvailableAsync())) {
+    throw new Error("El inicio de sesión con Apple no está disponible en este dispositivo.");
+  }
+
+  const rawNonce = Crypto.randomUUID();
+  const hashedNonce = await Crypto.digestStringAsync(
+    Crypto.CryptoDigestAlgorithm.SHA256,
+    rawNonce,
+  );
+  let credential: AppleAuthentication.AppleAuthenticationCredential;
+  try {
+    credential = await AppleAuthentication.signInAsync({
+      requestedScopes: [
+        AppleAuthentication.AppleAuthenticationScope.EMAIL,
+        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+      ],
+      nonce: hashedNonce,
+    });
+  } catch (error) {
+    if ((error as { code?: string })?.code === "ERR_REQUEST_CANCELED") {
+      return { cancelled: true };
+    }
+    throw new Error("No pudimos iniciar sesión con Apple. Intenta nuevamente.");
+  }
+
+  if (!credential.identityToken) {
+    throw new Error("Apple no devolvió una credencial de acceso válida.");
+  }
+
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase.auth.signInWithIdToken({
+    provider: "apple",
+    token: credential.identityToken,
+    nonce: rawNonce,
+  });
+  if (error || !data.user) {
+    throw new Error("No pudimos completar el acceso con Apple. Intenta nuevamente.");
+  }
+
+  if (credential.fullName) {
+    const fullName = AppleAuthentication.formatFullName(credential.fullName).trim();
+    if (fullName) {
+      const { error: profileError } = await supabase.auth.updateUser({
+        data: { display_name: fullName, full_name: fullName },
+      });
+      if (profileError) {
+        // Authentication already succeeded. Do not turn a profile metadata
+        // write failure into a misleading sign-in failure.
+      }
+    }
+  }
+
+  void recordLegalAcceptance(language, "apple_signin").catch(() => undefined);
   return { cancelled: false };
 }
 

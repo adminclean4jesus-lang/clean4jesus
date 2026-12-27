@@ -41,10 +41,63 @@
       "ios": {
         "simulator": false
       }
+    },
+    "android-beta": {
+      "channel": "android-beta",
+      "environment": "production",
+      "env": {
+        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+        "CLEAN4JESUS_PLATFORM": "android",
+        "C4J_UPDATES_CHANNEL": "android-beta"
+      },
+      "android": {
+        "buildType": "app-bundle"
+      }
+    },
+    "android-production": {
+      "channel": "android-production",
+      "environment": "production",
+      "env": {
+        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+        "CLEAN4JESUS_PLATFORM": "android",
+        "C4J_UPDATES_CHANNEL": "android-production"
+      },
+      "android": {
+        "buildType": "app-bundle"
+      }
+    },
+    "ios-beta": {
+      "channel": "ios-beta",
+      "environment": "production",
+      "distribution": "store",
+      "env": {
+        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+        "C4J_UPDATES_CHANNEL": "ios-beta"
+      },
+      "ios": {
+        "simulator": false
+      }
+    },
+    "ios-production": {
+      "channel": "ios-production",
+      "environment": "production",
+      "distribution": "store",
+      "env": {
+        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+        "C4J_IOS_PRODUCTION": "1"
+      },
+      "ios": {
+        "simulator": false
+      }
     }
   },
   "submit": {
     "production": {
+      "ios": {
+        "ascAppId": "6794878235"
+      }
+    },
+    "ios-production": {
       "ios": {
         "ascAppId": "6794878235"
       }

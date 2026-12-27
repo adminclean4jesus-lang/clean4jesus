@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from "@/components/MaterialCommunityIcon";
-import { useEffect, useMemo, useState } from "react";
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Alert, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { useAppAppearance } from "@/features/appearance/AppearanceProvider";
@@ -26,72 +26,112 @@ export function CommunityComposerModal({ initialKind, onClose, onPublished, user
   const [kind, setKind] = useState<CommunityPostKind>(initialKind);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const submissionStarted = useRef(false);
+  const formGeneration = useRef(0);
 
-  useEffect(() => setKind(initialKind), [initialKind, visible]);
+  useEffect(() => {
+    formGeneration.current += 1;
+    if (!visible) return;
+    setKind(initialKind);
+    setTitle("");
+    setBody("");
+    submissionStarted.current = false;
+  }, [initialKind, visible]);
+
+  useEffect(() => {
+    const shown = Keyboard.addListener("keyboardDidShow", () => setKeyboardVisible(true));
+    const hidden = Keyboard.addListener("keyboardDidHide", () => setKeyboardVisible(false));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
 
   async function publish() {
+    if (submissionStarted.current) return;
+    submissionStarted.current = true;
+    const generation = formGeneration.current;
     setSubmitting(true);
     try {
       await createCommunityPost(userId, { body, kind, title });
+      if (generation !== formGeneration.current) return;
       setTitle("");
       setBody("");
       onPublished();
       onClose();
-    } catch {
-      Alert.alert(copy.publishError, copy.retry);
+    } catch (error) {
+      if (generation === formGeneration.current) {
+        Alert.alert(copy.publishError, error instanceof Error ? error.message : copy.retry);
+      }
     } finally {
-      setSubmitting(false);
+      submissionStarted.current = false;
+      if (generation === formGeneration.current) setSubmitting(false);
     }
   }
 
   return (
-    <Modal animationType="none" onRequestClose={onClose} presentationStyle="pageSheet" visible={visible}>
+    <Modal animationType="none" onRequestClose={() => keyboardVisible ? Keyboard.dismiss() : onClose()} presentationStyle="pageSheet" visible={visible}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.screen}>
         <View style={styles.header}>
           <View>
             <Text style={styles.eyebrow}>{copy.shareCare}</Text>
             <Text style={styles.title}>{copy.openHeart}</Text>
           </View>
-          <Pressable accessibilityLabel={copy.close} onPress={onClose} style={styles.closeButton}>
-            <MaterialCommunityIcons color={colors.text} name="close" size={22} />
+          <Pressable
+            accessibilityLabel={keyboardVisible ? copy.done : copy.close}
+            accessibilityRole="button"
+            onPress={keyboardVisible ? Keyboard.dismiss : onClose}
+            style={[styles.closeButton, keyboardVisible && styles.doneButton]}
+          >
+            {keyboardVisible ? <Text style={styles.doneLabel}>{copy.done}</Text> : <MaterialCommunityIcons color={colors.text} name="close" size={22} />}
           </Pressable>
         </View>
 
-        <View style={styles.kinds}>
-          <KindButton active={kind === "prayer"} label={copy.prayer} onPress={() => setKind("prayer")} />
-          <KindButton active={kind === "testimony"} label={copy.testimony} onPress={() => setKind("testimony")} />
-          <KindButton active={kind === "update"} label={copy.update} onPress={() => setKind("update")} />
-        </View>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
+          style={styles.scroll}
+        >
+          <View style={styles.kinds}>
+            <KindButton active={kind === "prayer"} label={copy.prayer} onPress={() => setKind("prayer")} />
+            <KindButton active={kind === "testimony"} label={copy.testimony} onPress={() => setKind("testimony")} />
+            <KindButton active={kind === "update"} label={copy.update} onPress={() => setKind("update")} />
+          </View>
 
-        <View style={styles.form}>
-          <TextInput
-            maxLength={100}
-            onChangeText={setTitle}
-            placeholder={copy.shortTitle}
-            placeholderTextColor={colors.muted}
-            style={styles.input}
-            value={title}
-          />
-          <TextInput
-            maxLength={2000}
-            multiline
-            onChangeText={setBody}
-            placeholder={copy.bodyPlaceholder}
-            placeholderTextColor={colors.muted}
-            style={[styles.input, styles.bodyInput]}
-            textAlignVertical="top"
-            value={body}
-          />
-          <Text style={styles.counter}>{body.length}/2000</Text>
-        </View>
+          <View style={styles.form}>
+            <TextInput
+              maxLength={100}
+              onChangeText={setTitle}
+              placeholder={kind === "testimony" ? copy.testimonyTitleOptional : copy.shortTitle}
+              placeholderTextColor={colors.muted}
+              returnKeyType="done"
+              onSubmitEditing={Keyboard.dismiss}
+              style={styles.input}
+              value={title}
+            />
+            <TextInput
+              maxLength={2000}
+              multiline
+              onChangeText={setBody}
+              placeholder={copy.bodyPlaceholder}
+              placeholderTextColor={colors.muted}
+              style={[styles.input, styles.bodyInput]}
+              textAlignVertical="top"
+              value={body}
+            />
+            <Text style={styles.counter}>{body.length}/2000</Text>
+          </View>
 
-        <View style={styles.safetyNotice}>
-          <MaterialCommunityIcons color={colors.primary} name="shield-check-outline" size={18} />
-          <Text style={styles.safetyText}>{copy.safety}</Text>
-        </View>
+          <View style={styles.safetyNotice}>
+            <MaterialCommunityIcons color={colors.primary} name="shield-check-outline" size={18} />
+            <Text style={styles.safetyText}>{copy.safety}</Text>
+          </View>
 
-        <PrimaryButton disabled={submitting} label={submitting ? copy.publishing : copy.publish} onPress={() => void publish()} />
+          <PrimaryButton disabled={submitting} label={submitting ? copy.publishing : copy.publish} onPress={() => void publish()} />
+        </ScrollView>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -109,11 +149,15 @@ function KindButton({ active, label, onPress }: { active: boolean; label: string
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-  screen: { backgroundColor: colors.background, flex: 1, gap: 18, padding: 20, paddingTop: 28 },
+  screen: { backgroundColor: colors.background, flex: 1, padding: 20, paddingTop: 28 },
   header: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   eyebrow: { color: colors.primary, fontFamily: fonts.label, fontSize: 10, textTransform: "uppercase" },
   title: { color: colors.text, fontFamily: fonts.display, fontSize: 24, marginTop: 4 },
   closeButton: { alignItems: "center", backgroundColor: colors.surface, borderRadius: 18, height: 42, justifyContent: "center", width: 42 },
+  doneButton: { paddingHorizontal: 12, width: "auto" },
+  doneLabel: { color: colors.primaryDark, fontFamily: fonts.bodyMedium, fontSize: 13 },
+  content: { gap: 18, paddingBottom: 24, paddingTop: 18 },
+  scroll: { flex: 1 },
   kinds: { flexDirection: "row", gap: 8 },
   kindButton: { alignItems: "center", backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 999, borderWidth: 1, flex: 1, paddingVertical: 10 },
   kindButtonActive: { backgroundColor: colors.primaryDark, borderColor: colors.primaryDark },

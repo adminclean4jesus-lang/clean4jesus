@@ -1,7 +1,7 @@
 import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Platform, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { AppHeader } from "@/components/AppHeader";
 import { InfoCard } from "@/components/InfoCard";
@@ -95,7 +95,7 @@ export default function TrustedPersonScreen() {
   }
 
   return (
-    <Screen>
+    <Screen keyboardAware={Platform.OS === "ios"}>
       <AppHeader eyebrow={copy.eyebrow} icon="account-heart-outline" onBack={() => router.back()} title={copy.title} subtitle={copy.subtitle} />
 
       <InfoCard tone="light" style={styles.card}>

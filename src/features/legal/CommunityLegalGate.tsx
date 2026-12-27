@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from "@/components/MaterialCommunityIcon";
 import * as Linking from "expo-linking";
 import type { PropsWithChildren } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { PrimaryButton } from "@/components/PrimaryButton";
@@ -24,28 +24,33 @@ export function CommunityLegalGate({ children }: PropsWithChildren) {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [checked, setChecked] = useState(false);
   const [status, setStatus] = useState<GateStatus>("checking");
+  const requestId = useRef(0);
 
   const verify = useCallback(async () => {
+    const currentRequest = ++requestId.current;
     setStatus("checking");
     try {
-      setStatus(await hasCurrentLegalAcceptance() ? "accepted" : "required");
+      const accepted = await hasCurrentLegalAcceptance();
+      if (currentRequest === requestId.current) setStatus(accepted ? "accepted" : "required");
     } catch {
-      setStatus("error");
+      if (currentRequest === requestId.current) setStatus("error");
     }
   }, []);
 
   useEffect(() => {
     void verify();
+    return () => { requestId.current += 1; };
   }, [verify]);
 
   async function accept() {
     if (!checked || status === "saving") return;
+    const currentRequest = ++requestId.current;
     setStatus("saving");
     try {
       await recordLegalAcceptance(language, "reconsent");
-      setStatus("accepted");
+      if (currentRequest === requestId.current) setStatus("accepted");
     } catch {
-      setStatus("error");
+      if (currentRequest === requestId.current) setStatus("error");
     }
   }
 

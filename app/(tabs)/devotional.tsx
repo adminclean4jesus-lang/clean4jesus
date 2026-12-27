@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from "@/components/MaterialCommunityIcon";
 import { LinearGradient } from "expo-linear-gradient";
-import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { AppHeader } from "@/components/AppHeader";
@@ -55,6 +55,7 @@ function getPlanCardTone(tone: keyof typeof planCardTones, isDark: boolean) {
 
 export default function DevotionalScreen() {
   const router = useRouter();
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
   const { colors, isDark } = useAppAppearance();
   const { language } = useI18n();
   const { dailyDevotional: devotional, plans: localizedPlans } = useDevotionalCatalog();
@@ -68,11 +69,15 @@ export default function DevotionalScreen() {
   const { checked } = useShieldGate();
   const [habits, setHabits] = useState<HabitState | null>(null);
   const [planProgress, setPlanProgress] = useState<DevotionalPlanProgress>({});
-  const [viewMode, setViewMode] = useState<"today" | "plans">("today");
+  const [viewMode, setViewMode] = useState<"today" | "plans">(mode === "plans" ? "plans" : "today");
   const today = todayKey();
   const planCardArtworkWidth = Math.max(240, Math.min(viewportWidth - 64, 520));
   const devotionalVisual = getThemeVisual(devotional.theme, language);
   const readToday = habits?.lastDevotionalReadDate === today;
+
+  useEffect(() => {
+    if (mode === "plans") setViewMode("plans");
+  }, [mode]);
 
   const activePlans = useMemo(() => {
     return localizedPlans
@@ -159,7 +164,6 @@ export default function DevotionalScreen() {
         icon="book-open-page-variant-outline"
         subtitle={dateFormatter.format(new Date())}
         title={uiText(language, "word.title")}
-        titleTrailing={<StreakBadge days={habits.cleanStreak} />}
       />
 
       <View style={styles.modeSwitch}>
@@ -303,19 +307,6 @@ export default function DevotionalScreen() {
       )}
       </View>
     </Screen>
-  );
-}
-
-function StreakBadge({ days }: { days: number }) {
-  const { colors } = useAppAppearance();
-  const { language } = useI18n();
-  const styles = useDevotionalStyles();
-  return (
-    <View style={styles.streakBadge}>
-      <MaterialCommunityIcons color={colors.partial} name="fire" size={16} />
-      <Text style={styles.streakBadgeValue}>{days}</Text>
-      <Text style={styles.streakBadgeLabel}>{uiText(language, days === 1 ? "word.day" : "word.days")}</Text>
-    </View>
   );
 }
 
