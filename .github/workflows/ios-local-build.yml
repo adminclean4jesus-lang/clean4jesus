@@ -14,7 +14,8 @@ jobs:
     # macos-26 selects ARM64. Use the Intel pool as a fallback when the ARM
     # hosted runner is queued without ever assigning a runner.
     runs-on: macos-26-intel
-    timeout-minutes: 60
+    # A cold Xcode build can exceed GitHub's default 60-minute job window.
+    timeout-minutes: 120
     permissions:
       contents: read
 
